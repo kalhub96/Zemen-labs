@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light first. Two separate palettes, not one inverted from the other. */
+:root {
+  --background: #f6f7fb;
+  --foreground: #111827;
+  --card: #ffffff;
+  --raised: #eef0f6;
+  --border: #dde1ea;
+  --muted-foreground: #5b6472;
+  --track: #e5e7ef;
+
+  --primary: #6d3fe0;
+  --primary-foreground: #ffffff;
+  --accent: #0284c7;
+  --success: #16a34a;
+  --warning: #b45309;
+  --error: #dc2626;
+
+  --chip-purple: #ede9fe;
+  --chip-purple-fg: #4c1d95;
+  --chip-blue: #e0f2fe;
+  --chip-blue-fg: #075985;
+  --chip-green: #dcfce7;
+  --chip-green-fg: #166534;
+  --chip-amber: #fef3c7;
+  --chip-amber-fg: #92400e;
+  --chip-red: #fee2e2;
+  --chip-red-fg: #991b1b;
+  --chip-neutral: #eef0f6;
+  --chip-neutral-fg: #374151;
+}
+
+/* Plain aliases so components that read var(--color-*) directly, like the heatmap, follow the theme. */
+:root {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-muted-foreground: var(--muted-foreground);
+}
+
+.dark {
+  --background: #0b0d12;
+  --foreground: #f3f4f6;
+  --card: #131720;
+  --raised: #1a202b;
+  --border: #2a3240;
+  --muted-foreground: #9ca3af;
+  --track: #2a3240;
+
+  --primary: #8b5cf6;
+  --primary-foreground: #ffffff;
+  --accent: #38bdf8;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ef4444;
+
+  --chip-purple: rgb(139 92 246 / 0.15);
+  --chip-purple-fg: #c4b5fd;
+  --chip-blue: rgb(56 189 248 / 0.15);
+  --chip-blue-fg: #7dd3fc;
+  --chip-green: rgb(34 197 94 / 0.15);
+  --chip-green-fg: #86efac;
+  --chip-amber: rgb(245 158 11 / 0.15);
+  --chip-amber-fg: #fcd34d;
+  --chip-red: rgb(239 68 68 / 0.15);
+  --chip-red-fg: #fca5a5;
+  --chip-neutral: #1a202b;
+  --chip-neutral-fg: #d1d5db;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-border: var(--border);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-track: var(--track);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+
+  --color-chip-purple: var(--chip-purple);
+  --color-chip-purple-fg: var(--chip-purple-fg);
+  --color-chip-blue: var(--chip-blue);
+  --color-chip-blue-fg: var(--chip-blue-fg);
+  --color-chip-green: var(--chip-green);
+  --color-chip-green-fg: var(--chip-green-fg);
+  --color-chip-amber: var(--chip-amber);
+  --color-chip-amber-fg: var(--chip-amber-fg);
+  --color-chip-red: var(--chip-red);
+  --color-chip-red-fg: var(--chip-red-fg);
+  --color-chip-neutral: var(--chip-neutral);
+  --color-chip-neutral-fg: var(--chip-neutral-fg);
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --radius-card: 12px;
+  --radius-control: 8px;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
