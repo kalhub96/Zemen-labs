@@ -55,7 +55,7 @@ export default function DashboardPage() {
               <span className="text-sm font-medium tabular-nums">64%</span>
             </div>
             <div className="mt-5">
-              <Button variant="primary" href="/learning">
+              <Button variant="primary" href="/lesson">
                 <Play className="h-4 w-4" />
                 Resume learning
               </Button>

@@ -1,4 +1,5 @@
 "use client"
+/* eslint-disable react-hooks/refs -- vendored 21st.dev component; it syncs props into a ref on purpose */
 
 import * as React from "react"
 

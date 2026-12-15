@@ -61,8 +61,11 @@ export function Sidebar({
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {NAV.map(({ label, href, icon: Icon, badge }) => {
-            const active = pathname === href || pathname.startsWith(href + "/");
+          {NAV.map(({ label, href, icon: Icon, badge, also }) => {
+            const active =
+              pathname === href ||
+              pathname.startsWith(href + "/") ||
+              (also?.some((p) => pathname === p || pathname.startsWith(p + "/")) ?? false);
             return (
               <Link
                 key={href}

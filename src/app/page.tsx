@@ -95,11 +95,12 @@ export default function Welcome() {
       <footer className="border-t bg-card">
         <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-3 px-4 py-6 sm:px-6">
           <div className="flex items-center gap-3">
+            <Image src="/brand/zemen-mark.png" alt="" width={28} height={28} className="h-7 w-7 rounded-[6px]" />
             <p className="text-sm text-muted-foreground">
               Powered by <span className="font-semibold text-foreground">Zemen Labs</span>
             </p>
           </div>
-          
+          <p className="text-xs text-muted-foreground">The era of innovation</p>
         </div>
       </footer>
     </div>
