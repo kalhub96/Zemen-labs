@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { NAV } from "@/components/app-shell/nav";
 
 const extra: { label: string; href: string }[] = [];
-const built = ["/dashboard", "/courses", "/roadmaps", "/profile", "/projects", "/club"];
+const built = ["/dashboard", "/courses", "/roadmaps", "/profile", "/projects", "/club", "/learning"];
 const pages = [...NAV, ...extra].filter((p) => !built.includes(p.href));
 
 export function generateStaticParams() {
