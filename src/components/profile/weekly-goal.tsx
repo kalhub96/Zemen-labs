@@ -26,6 +26,9 @@ export function WeeklyGoal({ doneHours }: { doneHours: number }) {
         <Progress value={pct} label="Weekly goal progress" className="flex-1" />
         <span className="text-sm tabular-nums text-muted-foreground">{doneHours} of {goal} hours</span>
       </div>
+      {doneHours >= goal ? (
+        <p className="mt-3 text-sm font-medium text-success" role="status">Goal reached this week</p>
+      ) : null}
     </section>
   );
 }

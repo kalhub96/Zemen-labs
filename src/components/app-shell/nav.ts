@@ -10,12 +10,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type NavItem = { label: string; href: string; icon: LucideIcon; badge?: number };
+export type NavItem = { label: string; href: string; icon: LucideIcon; badge?: number; also?: string[] };
 
 export const NAV: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutGrid },
   { label: "Explore courses", href: "/courses", icon: Compass },
-  { label: "My learning", href: "/learning", icon: BookOpen, badge: 3 },
+  { label: "My learning", href: "/learning", icon: BookOpen, badge: 3, also: ["/lesson", "/exercise"] },
   { label: "Roadmaps", href: "/roadmaps", icon: Map },
   { label: "Projects", href: "/projects", icon: Code2 },
   { label: "Certificates", href: "/certificates", icon: Award },

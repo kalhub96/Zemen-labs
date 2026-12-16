@@ -1,0 +1,268 @@
+"use client";
+
+import { useState } from "react";
+import { Check, Clock, GitBranch, Globe, Plus } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Chip, type ChipTone } from "@/components/ui/chip";
+import { Progress } from "@/components/ui/progress";
+
+const MILESTONES = [
+  { id: "m1", title: "Plan and set up", note: "Create the repo, choose the stack and sketch the screens." },
+  { id: "m2", title: "Build the task list", note: "Show tasks in a list with a title, status and due date." },
+  { id: "m3", title: "Add create, edit and delete", note: "Forms with validation and clear error messages." },
+  { id: "m4", title: "Deploy and document", note: "Publish the app and write a README with screenshots." },
+];
+
+const INITIAL_TASKS = [
+  { id: "t1", text: "Create the GitHub repository", done: true },
+  { id: "t2", text: "Set up the project with Next.js and Tailwind", done: true },
+  { id: "t3", text: "Design the task card component", done: true },
+  { id: "t4", text: "Build the task list page", done: false },
+  { id: "t5", text: "Add a form to create a task", done: false },
+  { id: "t6", text: "Edit and delete tasks", done: false },
+  { id: "t7", text: "Filter tasks by status", done: false },
+  { id: "t8", text: "Write the README", done: false },
+];
+
+const REQUIREMENTS = [
+  "Users can create, edit, complete and delete tasks",
+  "Tasks have a title, description, due date and status",
+  "The list can be filtered by status",
+  "Forms validate input and show helpful errors",
+  "The layout works on phones and laptops",
+];
+
+const SKILLS = ["React", "TypeScript", "Forms", "State management", "Git"];
+
+type Status = "In progress" | "Submitted for review";
+const statusTone: Record<Status, ChipTone> = { "In progress": "purple", "Submitted for review": "green" };
+
+const GITHUB = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/;
+const WEB = /^https?:\/\/[^\s.]+\.[^\s]+$/;
+
+export function ProjectView() {
+  const [done, setDone] = useState<Record<string, boolean>>({ m1: true, m2: true });
+  const [tasks, setTasks] = useState(INITIAL_TASKS);
+  const [draft, setDraft] = useState("");
+  const [repo, setRepo] = useState("");
+  const [live, setLive] = useState("");
+  const [notes, setNotes] = useState("");
+  const [status, setStatus] = useState<Status>("In progress");
+  const [touched, setTouched] = useState(false);
+
+  const mDone = MILESTONES.filter((m) => done[m.id]).length;
+  const pct = Math.round((mDone / MILESTONES.length) * 100);
+  const repoOk = GITHUB.test(repo.trim());
+  const liveOk = live.trim() === "" || WEB.test(live.trim());
+  const canSubmit = repoOk && liveOk && status === "In progress";
+
+  const addTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    const text = draft.trim();
+    if (!text) return;
+    setTasks((t) => [...t, { id: "t" + Date.now(), text, done: false }]);
+    setDraft("");
+  };
+
+  const card = "rounded-[12px] border bg-card p-5";
+  const field = "h-10 w-full rounded-[8px] border bg-background pl-9 pr-3 text-sm";
+
+  return (
+    <div className="space-y-6">
+      <header>
+        <p className="text-sm text-muted-foreground">Full Stack track · Intermediate stage project</p>
+        <div className="mt-1 flex flex-wrap items-center gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Task Management Application</h1>
+          <Chip tone={statusTone[status]}>{status}</Chip>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Chip tone="amber">Intermediate</Chip>
+          <Chip>
+            <Clock className="h-3 w-3" />
+            15 hours
+          </Chip>
+          {SKILLS.map((s) => (
+            <Chip key={s} tone="blue">
+              {s}
+            </Chip>
+          ))}
+        </div>
+      </header>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="space-y-6">
+          <section className={card} aria-labelledby="about-h">
+            <h2 id="about-h" className="text-base font-semibold">About this project</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              Build a small app for planning your day. You practise the full loop of a real feature: design the screen,
+              manage state, validate forms and ship it to the web.
+            </p>
+            <h3 className="mt-4 text-sm font-medium">Prerequisites</h3>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {["JavaScript", "React Fundamentals", "Git and GitHub"].map((p) => (
+                <Chip key={p} tone="green">
+                  <Check className="h-3 w-3" />
+                  {p}
+                </Chip>
+              ))}
+            </div>
+            <h3 className="mt-4 text-sm font-medium">Requirements</h3>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+              {REQUIREMENTS.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          </section>
+
+          <section className={card} aria-labelledby="ms-h">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="ms-h" className="text-base font-semibold">Milestones</h2>
+              <span className="text-sm tabular-nums text-muted-foreground">
+                {mDone} of {MILESTONES.length} done
+              </span>
+            </div>
+            <Progress value={pct} label="Milestone progress" className="mt-3" />
+            <ul className="mt-4 space-y-2">
+              {MILESTONES.map((m, i) => (
+                <li key={m.id}>
+                  <label
+                    className={cn(
+                      "flex cursor-pointer items-start gap-3 rounded-[10px] border p-3",
+                      done[m.id] && "bg-chip-green/40",
+                    )}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={!!done[m.id]}
+                      onChange={(e) => setDone((d) => ({ ...d, [m.id]: e.target.checked }))}
+                      className="mt-1 h-4 w-4 accent-[var(--primary)]"
+                    />
+                    <span>
+                      <span className="block text-sm font-medium">
+                        {i + 1}. {m.title}
+                      </span>
+                      <span className="block text-xs text-muted-foreground">{m.note}</span>
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className={card} aria-labelledby="tasks-h">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="tasks-h" className="text-base font-semibold">Task checklist</h2>
+              <span className="text-sm tabular-nums text-muted-foreground">
+                {tasks.filter((t) => t.done).length} of {tasks.length}
+              </span>
+            </div>
+            <ul className="mt-3 divide-y">
+              {tasks.map((t) => (
+                <li key={t.id}>
+                  <label className="flex cursor-pointer items-center gap-3 py-2.5 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={t.done}
+                      onChange={(e) =>
+                        setTasks((list) => list.map((x) => (x.id === t.id ? { ...x, done: e.target.checked } : x)))
+                      }
+                      className="h-4 w-4 accent-[var(--primary)]"
+                    />
+                    <span className={t.done ? "text-muted-foreground line-through" : ""}>{t.text}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <form onSubmit={addTask} className="mt-3 flex gap-2">
+              <label className="min-w-0 flex-1">
+                <span className="sr-only">New task</span>
+                <input
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  placeholder="Add a task"
+                  className="h-10 w-full rounded-[8px] border bg-background px-3 text-sm"
+                />
+              </label>
+              <Button type="submit">
+                <Plus className="h-4 w-4" />
+                Add
+              </Button>
+            </form>
+          </section>
+        </div>
+
+        <aside className="space-y-6">
+          <section className={card} aria-labelledby="links-h">
+            <h2 id="links-h" className="text-base font-semibold">Your project links</h2>
+            <label className="mt-4 block">
+              <span className="text-sm font-medium">GitHub repository</span>
+              <span className="relative mt-1.5 block">
+                <GitBranch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  type="url"
+                  value={repo}
+                  onChange={(e) => setRepo(e.target.value)}
+                  onBlur={() => setTouched(true)}
+                  placeholder="https://github.com/you/task-manager"
+                  aria-invalid={touched && !repoOk}
+                  className={field}
+                />
+              </span>
+              {touched && !repoOk ? (
+                <span className="mt-1 block text-xs text-error">Enter a GitHub repository link like https://github.com/you/task-manager</span>
+              ) : null}
+            </label>
+            <label className="mt-4 block">
+              <span className="text-sm font-medium">Live deployment</span>
+              <span className="relative mt-1.5 block">
+                <Globe className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  type="url"
+                  value={live}
+                  onChange={(e) => setLive(e.target.value)}
+                  placeholder="https://your-app.vercel.app"
+                  aria-invalid={!liveOk}
+                  className={field}
+                />
+              </span>
+              {!liveOk ? <span className="mt-1 block text-xs text-error">Enter a full web address that starts with https://</span> : null}
+            </label>
+          </section>
+
+          <section className={card} aria-labelledby="notes-h">
+            <h2 id="notes-h" className="text-base font-semibold">Personal notes</h2>
+            <label className="mt-3 block">
+              <span className="sr-only">Personal notes</span>
+              <textarea
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={5}
+                placeholder="Decisions, blockers, things to ask a mentor"
+                className="w-full resize-y rounded-[8px] border bg-background p-3 text-sm"
+              />
+            </label>
+            <p className="mt-1 text-xs text-muted-foreground">Notes stay on this page for now.</p>
+          </section>
+
+          <section className={card} aria-labelledby="submit-h">
+            <h2 id="submit-h" className="text-base font-semibold">Submission</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {status === "In progress"
+                ? "Add a valid GitHub link to submit your project for review."
+                : "A mentor will review your project and leave feedback."}
+            </p>
+            <Button
+              variant="primary"
+              className="mt-4 w-full"
+              disabled={!canSubmit}
+              onClick={() => setStatus("Submitted for review")}
+            >
+              {status === "In progress" ? "Submit project" : "Submitted"}
+            </Button>
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}
