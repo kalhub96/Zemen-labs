@@ -154,6 +154,34 @@ describe.skipIf(!uri)("API with MongoDB", () => {
     });
   });
 
+  describe("own profile", () => {
+    it("updates name and preferences, and nothing else", async () => {
+      const { a } = await login(A, "admin@a.test");
+      const prefs = { weeklyGoal: 14, notify: { streak: false, club: true, review: true, digest: true } };
+      const res = await a.patch("/auth/me").set("Origin", origin).send({ name: "Renamed Admin", prefs });
+      expect(res.status).toBe(200);
+      expect(res.body.user.name).toBe("Renamed Admin");
+      expect((await a.get("/auth/me")).body.user.prefs).toEqual(prefs);
+      expect(res.body.user.role).toBe("admin");
+    });
+
+    it("rejects attempts to change role, email or invalid values", async () => {
+      const { a } = await login(A, "admin@a.test");
+      for (const bad of [{ role: "admin" }, { email: "x@y.test" }, { status: "active" }, {}, { name: "A" }, { prefs: { weeklyGoal: 1, notify: { streak: true, club: true, review: true, digest: true } } }]) {
+        expect((await a.patch("/auth/me").set("Origin", origin).send(bad)).status).toBe(400);
+      }
+    });
+
+    it("lets a student update themselves but not become admin", async () => {
+      const { a: admin } = await login(A, "admin@a.test");
+      await post(admin, "/users", { email: "me@a.test", name: "Me Student", role: "student", password: "Passw0rdOne" });
+      const { a } = await login(A, "me@a.test");
+      expect((await a.patch("/auth/me").set("Origin", origin).send({ name: "Me Renamed" })).status).toBe(200);
+      expect((await a.patch("/auth/me").set("Origin", origin).send({ role: "admin" })).status).toBe(400);
+      expect((await a.get("/auth/me")).body.user.role).toBe("student");
+    });
+  });
+
   describe("sessions", () => {
     it("logout ends the session", async () => {
       const { a } = await login(A, "admin@a.test");

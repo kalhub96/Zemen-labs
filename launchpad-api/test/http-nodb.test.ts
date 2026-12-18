@@ -47,6 +47,9 @@ describe("requests that never reach the database", () => {
     expect((await request(app).get("/users")).status).toBe(401);
     expect((await request(app).delete("/users/abc").set("Origin", origin)).status).toBe(401);
   });
+  it("requires sign in to update the profile", async () => {
+    expect((await request(app).patch("/auth/me").set("Origin", origin).send({ name: "Someone" })).status).toBe(401);
+  });
   it("protects tenant bootstrap", async () => {
     expect((await request(app).post("/tenants").send({})).status).toBe(403);
     expect((await request(app).post("/tenants").set("x-bootstrap-token", "wrong").send({})).status).toBe(403);
