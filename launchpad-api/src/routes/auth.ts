@@ -24,7 +24,38 @@ export const publicUser = (u: User) => ({
 export function authRouter(db: Database, cfg: Config, sessions: ReturnType<typeof sessionService>) {
   const r = Router();
   const loginLimit = rateLimit({ windowMs: 15 * 60_000, limit: 30, standardHeaders: true, legacyHeaders: false });
+  const registerLimit = rateLimit({ windowMs: 60 * 60_000, limit: 20, standardHeaders: true, legacyHeaders: false });
   const invalid = () => new AppError(401, "Wrong email or password");
+
+  // Self signup always creates a student. Admins and mentors are created by an admin.
+  r.post("/register", registerLimit, async (req, res) => {
+    const body = parse(z.object({ tenant: slug, name: z.string().trim().min(2).max(80), email, password }), req.body);
+    const tenant = await db.tenants.findOne({ slug: body.tenant });
+    if (!tenant || tenant.allowSignup === false) throw new AppError(403, "Sign up is closed for this club");
+    const now = new Date();
+    const doc = {
+      tenantId: tenant._id,
+      email: body.email,
+      name: body.name,
+      role: "student" as const,
+      status: "active" as const,
+      passwordHash: await hashPassword(body.password, cfg.PASSWORD_PEPPER),
+      failedLogins: 0,
+      lockedUntil: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    let user: User;
+    try {
+      const { insertedId } = await db.users.insertOne(doc as never);
+      user = { ...doc, _id: insertedId };
+    } catch (e) {
+      if ((e as { code?: number }).code === 11000) throw new AppError(409, "That email already has an account");
+      throw e;
+    }
+    await sessions.create(user, req, res);
+    res.status(201).json({ user: publicUser(user), tenant: { slug: tenant.slug, name: tenant.name } });
+  });
 
   r.post("/login", loginLimit, async (req, res) => {
     const body = parse(z.object({ tenant: slug, email, password: z.string().min(1).max(128) }), req.body);

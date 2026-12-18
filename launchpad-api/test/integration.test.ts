@@ -52,8 +52,26 @@ describe.skipIf(!uri)("API with MongoDB", () => {
   });
 
   it("rejects a duplicate tenant slug", async () => {
-    const res = await request(app).post("/tenants").set("x-bootstrap-token", BOOT).send({ slug: A, name: "x", admin: { email: "z@z.test", name: "Zed Zed", password: "Passw0rdOne" } });
+    const res = await request(app).post("/tenants").set("x-bootstrap-token", BOOT).send({ slug: A, name: "Duplicate Co", admin: { email: "z@z.test", name: "Zed Zed", password: "Passw0rdOne" } });
     expect(res.status).toBe(409);
+  });
+
+  it("lets someone sign up as a student and signs them in", async () => {
+    const a = agent();
+    const res = await post(a, "/auth/register", { tenant: A, name: "New Student", email: "New@A.test", password: "Passw0rdOne" });
+    expect(res.status).toBe(201);
+    expect(res.body.user.role).toBe("student");
+    expect(res.body.user.email).toBe("new@a.test");
+    expect((await a.get("/auth/me")).body.user.name).toBe("New Student");
+    expect((await post(agent(), "/auth/register", { tenant: A, name: "Again", email: "new@a.test", password: "Passw0rdOne" })).status).toBe(409);
+    expect((await a.get("/users")).status).toBe(403);
+  });
+
+  it("blocks signup when a tenant closes it or does not exist", async () => {
+    await db.tenants.updateOne({ slug: B }, { $set: { allowSignup: false } });
+    expect((await post(agent(), "/auth/register", { tenant: B, name: "Late Comer", email: "late@b.test", password: "Passw0rdOne" })).status).toBe(403);
+    expect((await post(agent(), "/auth/register", { tenant: "no-such-club", name: "Late Comer", email: "late@b.test", password: "Passw0rdOne" })).status).toBe(403);
+    await db.tenants.updateOne({ slug: B }, { $set: { allowSignup: true } });
   });
 
   it("logs in, sets an httpOnly cookie and returns me", async () => {
