@@ -22,7 +22,7 @@ export function tenantsRouter(db: Database, cfg: Config) {
       req.body,
     );
     const now = new Date();
-    const tenant = { slug: body.slug, name: body.name, createdAt: now };
+    const tenant = { slug: body.slug, name: body.name, allowSignup: true, createdAt: now };
     let tenantId;
     try {
       tenantId = (await db.tenants.insertOne(tenant as never)).insertedId;

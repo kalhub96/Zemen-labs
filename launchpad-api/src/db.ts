@@ -2,7 +2,7 @@ import { MongoClient, ObjectId, type Collection, type Db } from "mongodb";
 
 export type Role = "admin" | "mentor" | "student";
 
-export type Tenant = { _id: ObjectId; slug: string; name: string; createdAt: Date };
+export type Tenant = { _id: ObjectId; slug: string; name: string; allowSignup?: boolean; createdAt: Date };
 
 export type User = {
   _id: ObjectId;

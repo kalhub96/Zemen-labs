@@ -33,6 +33,11 @@ describe("requests that never reach the database", () => {
     expect(res.status).toBe(400);
     expect(res.body.details.length).toBeGreaterThan(0);
   });
+  it("validates signup input", async () => {
+    const res = await request(app).post("/auth/register").set("Origin", origin).send({ tenant: "smu-cs", name: "A", email: "bad", password: "short" });
+    expect(res.status).toBe(400);
+    expect([...new Set(res.body.details.map((d: { path: string }) => d.path))].sort()).toEqual(["email", "name", "password"]);
+  });
   it("rejects broken JSON", async () => {
     const res = await request(app).post("/auth/login").set("Origin", origin).set("Content-Type", "application/json").send("{oops");
     expect(res.status).toBe(400);
