@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 
 type Role = "admin" | "mentor" | "student";
-type Me = { user: { id: string; email: string; name: string; role: Role }; tenant: { slug: string; name: string } | null };
+export type Prefs = { weeklyGoal: number; notify: { streak: boolean; club: boolean; review: boolean; digest: boolean } };
+export const DEFAULT_PREFS: Prefs = { weeklyGoal: 10, notify: { streak: true, club: true, review: true, digest: false } };
+type Me = { user: { id: string; email: string; name: string; role: Role; prefs?: Prefs }; tenant: { slug: string; name: string } | null };
 
 export type SessionUser = {
   id: string;
@@ -15,9 +17,10 @@ export type SessionUser = {
   initials: string;
   role: Role;
   roleLabel: string;
+  prefs: Prefs;
 };
 
-type Ctx = { user: SessionUser; tenantName: string; signOut: () => Promise<void> };
+type Ctx = { user: SessionUser; tenantName: string; signOut: () => Promise<void>; reload: () => Promise<void> };
 
 const UserContext = createContext<Ctx | null>(null);
 
@@ -33,6 +36,7 @@ export function toSessionUser(u: Me["user"]): SessionUser {
     initials: words.slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join(""),
     role: u.role,
     roleLabel: ROLE_LABEL[u.role],
+    prefs: u.prefs ?? DEFAULT_PREFS,
   };
 }
 
@@ -77,9 +81,15 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  /** Fetches the account again, so the name and preferences update everywhere after a save. */
+  const reload = useCallback(async () => {
+    const me = await api<Me>("/auth/me");
+    setState({ status: "ready", me });
+  }, []);
+
   const value = useMemo<Ctx | null>(
-    () => (state.status === "ready" ? { user: toSessionUser(state.me.user), tenantName: state.me.tenant?.name ?? "", signOut } : null),
-    [state, signOut],
+    () => (state.status === "ready" ? { user: toSessionUser(state.me.user), tenantName: state.me.tenant?.name ?? "", signOut, reload } : null),
+    [state, signOut, reload],
   );
 
   if (state.status === "error") {

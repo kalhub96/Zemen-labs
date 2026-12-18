@@ -5,6 +5,7 @@ import type { Config } from "../config.js";
 import type { Database, User } from "../db.js";
 import { AppError } from "../lib/errors.js";
 import { dummyHash, hashPassword, needsRehash, verifyPassword } from "../lib/password.js";
+import { DEFAULT_PREFS, prefsSchema } from "../lib/prefs.js";
 import { email, password, slug } from "../lib/schemas.js";
 import { parse } from "../lib/validate.js";
 import { requireAuth, sessionService } from "../middleware/session.js";
@@ -18,6 +19,7 @@ export const publicUser = (u: User) => ({
   name: u.name,
   role: u.role,
   status: u.status,
+  prefs: u.prefs ?? DEFAULT_PREFS,
   createdAt: u.createdAt,
 });
 
@@ -95,6 +97,25 @@ export function authRouter(db: Database, cfg: Config, sessions: ReturnType<typeo
     const { user } = req.auth!;
     const tenant = await db.tenants.findOne({ _id: user.tenantId });
     res.json({ user: publicUser(user), tenant: tenant && { slug: tenant.slug, name: tenant.name } });
+  });
+
+  // Own profile only. Strict, so role, status or email cannot be changed here.
+  r.patch("/me", requireAuth, async (req, res) => {
+    const body = parse(
+      z
+        .object({ name: z.string().trim().min(2).max(80).optional(), prefs: prefsSchema.optional() })
+        .strict()
+        .refine((b) => Object.keys(b).length > 0, "Nothing to update"),
+      req.body,
+    );
+    const { user } = req.auth!;
+    const updated = await db.users.findOneAndUpdate(
+      { _id: user._id, tenantId: user.tenantId },
+      { $set: { ...body, updatedAt: new Date() } },
+      { returnDocument: "after" },
+    );
+    if (!updated) throw new AppError(404, "Not found");
+    res.json({ user: publicUser(updated) });
   });
 
   r.post("/password", requireAuth, async (req, res) => {

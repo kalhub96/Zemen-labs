@@ -5,7 +5,8 @@ import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { useUser } from "@/components/auth/user-provider";
+import { useUser, type Prefs } from "@/components/auth/user-provider";
+import { api, ApiError } from "@/lib/api";
 
 const card = "rounded-[12px] border bg-card p-5";
 const field = "mt-1.5 h-10 w-full rounded-[8px] border bg-background px-3 text-sm";
@@ -49,24 +50,60 @@ function Toggle({ label, note, on, onChange }: { label: string; note: string; on
 }
 
 export function SettingsView() {
-  // Profile
-  const { user } = useUser();
-  const [name, setName] = useState(user.name);
-  const [email, setEmail] = useState(user.email);
-  const [bio, setBio] = useState("");
-  const [profileMsg, setProfileMsg] = useState("");
-  const nameOk = name.trim().length >= 2;
-  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const { user, reload } = useUser();
 
-  const saveProfile = (e: React.FormEvent) => {
+  const failure = (err: unknown) => (err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+
+  // Profile
+  const [name, setName] = useState(user.name);
+  const [profileMsg, setProfileMsg] = useState("");
+  const [profileBusy, setProfileBusy] = useState(false);
+  const nameOk = name.trim().length >= 2;
+
+  const saveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nameOk || !emailOk) return setProfileMsg("Fix the highlighted fields first.");
-    setProfileMsg("Profile saved");
+    if (!nameOk) return setProfileMsg("Enter at least 2 characters for your name.");
+    setProfileBusy(true);
+    try {
+      await api("/auth/me", { method: "PATCH", body: { name: name.trim() } });
+      await reload();
+      setProfileMsg("Profile saved");
+    } catch (err) {
+      setProfileMsg(failure(err));
+    } finally {
+      setProfileBusy(false);
+    }
   };
 
-  // Weekly goal
-  const [goal, setGoal] = useState(10);
+  // Weekly goal and notifications are saved as one preferences object.
+  const [goal, setGoal] = useState(user.prefs.weeklyGoal);
+  const [notif, setNotif] = useState(user.prefs.notify);
   const [goalMsg, setGoalMsg] = useState("");
+  const [notifMsg, setNotifMsg] = useState("");
+
+  const savePrefs = (prefs: Prefs) => api("/auth/me", { method: "PATCH", body: { prefs } }).then(reload);
+
+  const saveGoal = async () => {
+    try {
+      await savePrefs({ weeklyGoal: goal, notify: notif });
+      setGoalMsg(`Goal set to ${goal} hours a week`);
+    } catch (err) {
+      setGoalMsg(failure(err));
+    }
+  };
+
+  const flip = (k: keyof typeof notif) => async (v: boolean) => {
+    const before = notif;
+    const next = { ...notif, [k]: v };
+    setNotif(next); // show the change at once, undo it if saving fails
+    try {
+      await savePrefs({ weeklyGoal: user.prefs.weeklyGoal, notify: next });
+      setNotifMsg("Notification settings saved");
+    } catch (err) {
+      setNotif(before);
+      setNotifMsg(failure(err));
+    }
+  };
 
   // Theme
   const { theme, setTheme } = useTheme();
@@ -77,33 +114,38 @@ export function SettingsView() {
     { id: "system", label: "System", icon: Monitor },
   ] as const;
 
-  // Notifications
-  const [notif, setNotif] = useState({ streak: true, club: true, review: true, digest: false });
-  const [notifMsg, setNotifMsg] = useState("");
-  const flip = (k: keyof typeof notif) => (v: boolean) => {
-    setNotif((n) => ({ ...n, [k]: v }));
-    setNotifMsg("Notification settings saved");
-  };
-
   // Password
   const [cur, setCur] = useState("");
   const [next, setNext] = useState("");
   const [again, setAgain] = useState("");
   const [pwMsg, setPwMsg] = useState("");
+  const [curErr, setCurErr] = useState("");
+  const [pwBusy, setPwBusy] = useState(false);
   const [pwTouched, setPwTouched] = useState(false);
   const nextOk = next.length >= 8 && /\d/.test(next) && /[A-Za-z]/.test(next);
   const matchOk = next === again;
   const pwOk = cur.length > 0 && nextOk && matchOk;
 
-  const savePassword = (e: React.FormEvent) => {
+  const savePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setPwTouched(true);
-    if (!pwOk) return setPwMsg("");
-    setCur("");
-    setNext("");
-    setAgain("");
-    setPwTouched(false);
-    setPwMsg("Password changed");
+    setPwMsg("");
+    setCurErr("");
+    if (!pwOk) return;
+    setPwBusy(true);
+    try {
+      await api("/auth/password", { method: "POST", body: { current: cur, next } });
+      setCur("");
+      setNext("");
+      setAgain("");
+      setPwTouched(false);
+      setPwMsg("Password changed. Your other devices were signed out.");
+    } catch (err) {
+      if (err instanceof ApiError && err.message === "Current password is wrong") setCurErr("That is not your current password");
+      else setPwMsg(failure(err));
+    } finally {
+      setPwBusy(false);
+    }
   };
 
   return (
@@ -118,16 +160,11 @@ export function SettingsView() {
           </label>
           <label className="block">
             <span className="text-sm font-medium">Email</span>
-            <input type="email" value={email} onChange={(e) => { setEmail(e.target.value); setProfileMsg(""); }} aria-invalid={!emailOk} className={field} />
-            {!emailOk ? <span className="mt-1 block text-xs text-error">Enter a valid email address</span> : null}
-          </label>
-          <label className="block">
-            <span className="text-sm font-medium">Bio</span>
-            <textarea value={bio} onChange={(e) => { setBio(e.target.value.slice(0, 160)); setProfileMsg(""); }} rows={3} placeholder="Tell the club about yourself" className={cn(field, "h-auto py-2")} />
-            <span className="mt-1 block text-xs text-muted-foreground">{bio.length} of 160</span>
+            <input type="email" value={user.email} readOnly aria-describedby="email-note" className={cn(field, "bg-raised text-muted-foreground")} />
+            <span id="email-note" className="mt-1 block text-xs text-muted-foreground">Email changes are not available yet.</span>
           </label>
           <div className="flex items-center gap-3">
-            <Button type="submit" variant="primary">Save profile</Button>
+            <Button type="submit" variant="primary" disabled={profileBusy}>Save profile</Button>
             <Status msg={profileMsg} />
           </div>
         </form>
@@ -149,7 +186,7 @@ export function SettingsView() {
           <span className="w-16 text-right text-sm font-semibold tabular-nums">{goal} hours</span>
         </div>
         <div className="mt-4 flex items-center gap-3">
-          <Button variant="primary" onClick={() => setGoalMsg(`Goal set to ${goal} hours a week`)}>Save goal</Button>
+          <Button variant="primary" onClick={saveGoal}>Save goal</Button>
           <Status msg={goalMsg} />
         </div>
       </section>
@@ -195,8 +232,8 @@ export function SettingsView() {
         <form onSubmit={savePassword} className="mt-4 space-y-4" noValidate>
           <label className="block">
             <span className="text-sm font-medium">Current password</span>
-            <input type="password" autoComplete="current-password" value={cur} onChange={(e) => { setCur(e.target.value); setPwMsg(""); }} aria-invalid={pwTouched && cur.length === 0} className={field} />
-            {pwTouched && cur.length === 0 ? <span className="mt-1 block text-xs text-error">Enter your current password</span> : null}
+            <input type="password" autoComplete="current-password" value={cur} onChange={(e) => { setCur(e.target.value); setPwMsg(""); setCurErr(""); }} aria-invalid={(pwTouched && cur.length === 0) || !!curErr} className={field} />
+            {pwTouched && cur.length === 0 ? <span className="mt-1 block text-xs text-error">Enter your current password</span> : curErr ? <span className="mt-1 block text-xs text-error">{curErr}</span> : null}
           </label>
           <div>
             <label className="block">
@@ -213,7 +250,7 @@ export function SettingsView() {
             {pwTouched && !matchOk ? <span className="mt-1 block text-xs text-error">Passwords do not match</span> : null}
           </label>
           <div className="flex items-center gap-3">
-            <Button type="submit" variant="primary">Change password</Button>
+            <Button type="submit" variant="primary" disabled={pwBusy}>Change password</Button>
             <Status msg={pwMsg} />
           </div>
         </form>

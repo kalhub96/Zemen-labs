@@ -50,7 +50,6 @@ export function Sidebar({
           />
           <div className={cn("min-w-0 flex-1", collapsed && "lg:hidden")}>
             <p className="truncate text-sm font-semibold leading-tight">Zemen Labs</p>
-            <p className="truncate text-xs text-muted-foreground">The era of innovation</p>
           </div>
           <button
             type="button"

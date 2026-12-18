@@ -1,4 +1,5 @@
 import { MongoClient, ObjectId, type Collection, type Db } from "mongodb";
+import type { Prefs } from "./lib/prefs.js";
 
 export type Role = "admin" | "mentor" | "student";
 
@@ -14,6 +15,7 @@ export type User = {
   passwordHash: string;
   failedLogins: number;
   lockedUntil: Date | null;
+  prefs?: Prefs;
   createdAt: Date;
   updatedAt: Date;
 };
