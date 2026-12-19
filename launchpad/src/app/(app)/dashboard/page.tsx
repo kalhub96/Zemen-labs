@@ -3,6 +3,7 @@ import { Award, CalendarDays, Code2, Flame, Lightbulb, Play, Sparkles, Trophy } 
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Progress } from "@/components/ui/progress";
+import { ContinueCard } from "@/components/dashboard/continue-card";
 import { StatTiles } from "@/components/dashboard/stat-tiles";
 import { WeeklyActivity } from "@/components/dashboard/weekly-activity";
 import { UserFirstName } from "@/components/auth/user-text";
@@ -40,28 +41,7 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
-          <section className={card} aria-labelledby="continue-h">
-            <div className="flex flex-wrap items-center gap-2">
-              <Chip tone="purple">In progress</Chip>
-              <Chip tone="neutral">Full Stack Development</Chip>
-            </div>
-            <h2 id="continue-h" className="mt-3 text-xl font-semibold">
-              Continue learning
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              React Fundamentals · Lesson: Managing state with useState
-            </p>
-            <div className="mt-5 flex items-center gap-4">
-              <Progress value={64} label="React Fundamentals progress" className="flex-1" />
-              <span className="text-sm font-medium tabular-nums">64%</span>
-            </div>
-            <div className="mt-5">
-              <Button variant="primary" href="/lesson">
-                <Play className="h-4 w-4" />
-                Resume learning
-              </Button>
-            </div>
-          </section>
+          <ContinueCard />
 
           <StatTiles />
           <WeeklyActivity />

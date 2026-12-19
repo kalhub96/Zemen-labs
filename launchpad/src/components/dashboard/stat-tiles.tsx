@@ -1,13 +1,9 @@
+"use client";
+
 import { BookCheck, Clock, Flame, FolderCheck, type LucideIcon } from "lucide-react";
+import { useStats } from "@/components/progress/stats-provider";
 
-type Stat = { label: string; value: string; icon: LucideIcon; points: number[] };
-
-const stats: Stat[] = [
-  { label: "Learning hours", value: "86", icon: Clock, points: [3, 4, 4, 6, 5, 7, 9] },
-  { label: "Courses completed", value: "5", icon: BookCheck, points: [1, 1, 2, 2, 3, 4, 5] },
-  { label: "Projects completed", value: "3", icon: FolderCheck, points: [0, 1, 1, 1, 2, 2, 3] },
-  { label: "Day streak", value: "12", icon: Flame, points: [2, 3, 5, 6, 8, 10, 12] },
-];
+type Stat = { label: string; value: string; icon: LucideIcon; points?: number[] };
 
 function Sparkline({ points }: { points: number[] }) {
   const w = 96;
@@ -30,9 +26,17 @@ function Sparkline({ points }: { points: number[] }) {
 }
 
 export function StatTiles() {
+  const { stats } = useStats();
+  const fmt = (n: number | undefined) => (n === undefined ? "–" : String(n));
+  const items: Stat[] = [
+    { label: "Learning hours", value: fmt(stats?.hours), icon: Clock, points: stats?.week.map((d) => d.hours) },
+    { label: "Courses completed", value: fmt(stats?.coursesCompleted), icon: BookCheck },
+    { label: "Projects approved", value: fmt(stats?.projectsApproved), icon: FolderCheck },
+    { label: "Day streak", value: fmt(stats?.streak), icon: Flame },
+  ];
   return (
     <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-      {stats.map(({ label, value, icon: Icon, points }) => (
+      {items.map(({ label, value, icon: Icon, points }) => (
         <div key={label} className="rounded-[12px] border bg-card p-4">
           <div className="flex min-h-10 items-start gap-2 text-muted-foreground">
             <Icon className="mt-0.5 h-4 w-4 shrink-0" />
@@ -40,7 +44,7 @@ export function StatTiles() {
           </div>
           <div className="mt-2 flex items-end justify-between gap-2">
             <span className="text-3xl font-semibold leading-none tabular-nums">{value}</span>
-            <Sparkline points={points} />
+            {points && points.length > 1 && points.some((p) => p > 0) ? <Sparkline points={points} /> : null}
           </div>
         </div>
       ))}

@@ -56,6 +56,12 @@ describe("requests that never reach the database", () => {
     expect((await request(app).post("/submissions").set("Origin", origin).send({})).status).toBe(401);
     expect((await request(app).patch("/submissions/abc").set("Origin", origin).send({})).status).toBe(401);
   });
+  it("requires sign in for enrollments", async () => {
+    expect((await request(app).get("/enrollments/mine")).status).toBe(401);
+    expect((await request(app).get("/enrollments/stats")).status).toBe(401);
+    expect((await request(app).post("/enrollments").set("Origin", origin).send({})).status).toBe(401);
+    expect((await request(app).post("/enrollments/abc/lessons/1").set("Origin", origin)).status).toBe(401);
+  });
   it("requires sign in for courses and events", async () => {
     for (const path of ["/courses", "/courses/abc", "/events", "/events/abc"]) {
       expect((await request(app).get(path)).status).toBe(401);

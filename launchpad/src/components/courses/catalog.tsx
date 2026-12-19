@@ -2,11 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { Clock, ListChecks, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { DIFFICULTIES, FORMATS, TRACKS, type CourseItem, type Page } from "@/lib/content";
+import { api } from "@/lib/api";
+import { DIFFICULTIES, FORMATS, TRACKS, type CourseItem, type EnrollmentItem, type Page } from "@/lib/content";
 import { useResource } from "@/lib/use-resource";
 import { Button } from "@/components/ui/button";
 import { Chip, type ChipTone } from "@/components/ui/chip";
+import { Progress } from "@/components/ui/progress";
+import { useStats } from "@/components/progress/stats-provider";
 
 const groups = [
   { key: "track", label: "Track", options: TRACKS },
@@ -24,6 +28,25 @@ const trackTone: Record<CourseItem["track"], ChipTone> = {
 
 export function Catalog() {
   const { data, error, loading, reload } = useResource<Page<CourseItem>>("/courses?limit=100");
+  const router = useRouter();
+  const mine = useResource<{ items: EnrollmentItem[] }>("/enrollments/mine");
+  const { reload: reloadStats } = useStats();
+  const [starting, setStarting] = useState<string | null>(null);
+  const [problem, setProblem] = useState("");
+  const enrolled = useMemo(() => new Map((mine.data?.items ?? []).map((e) => [e.courseId, e])), [mine.data]);
+
+  const start = async (id: string) => {
+    setStarting(id);
+    setProblem("");
+    try {
+      await api("/enrollments", { body: { courseId: id } });
+      reloadStats();
+      router.push(`/learning/${id}`);
+    } catch (err) {
+      setProblem(err instanceof Error ? err.message : "Could not start this course");
+      setStarting(null);
+    }
+  };
   const COURSES = useMemo(() => data?.items ?? [], [data]);
   const [q, setQ] = useState("");
   const [filters, setFilters] = useState<Partial<Record<Key, string>>>({});
@@ -101,6 +124,8 @@ export function Catalog() {
         {loading && !data ? "Loading courses" : `${list.length} ${list.length === 1 ? "course" : "courses"}`}
       </p>
 
+      {problem ? <p role="alert" className="text-sm text-error">{problem}</p> : null}
+
       {error ? (
         <div role="alert" className="rounded-[12px] border bg-card p-8 text-center">
           <p className="font-medium">Could not load courses</p>
@@ -128,9 +153,21 @@ export function Catalog() {
                 <span className="inline-flex items-center gap-1"><ListChecks className="h-3.5 w-3.5" />{c.lessons} lessons</span>
               </div>
               <div className="mt-auto pt-4">
-                <Button href="/learning" variant="secondary" className="w-full">
-                  Start course
-                </Button>
+                {enrolled.get(c.id) ? (
+                  <>
+                    <div className="mb-3 flex items-center gap-3">
+                      <Progress value={enrolled.get(c.id)!.progress} label={`${c.title} progress`} className="flex-1" />
+                      <span className="text-xs tabular-nums text-muted-foreground">{enrolled.get(c.id)!.progress}%</span>
+                    </div>
+                    <Button href={`/learning/${c.id}`} variant="secondary" className="w-full">
+                      {enrolled.get(c.id)!.completedAt ? "Review course" : "Continue course"}
+                    </Button>
+                  </>
+                ) : (
+                  <Button variant="secondary" className="w-full" disabled={starting === c.id} onClick={() => start(c.id)}>
+                    {starting === c.id ? "Starting" : "Start course"}
+                  </Button>
+                )}
               </div>
             </article>
           ))}

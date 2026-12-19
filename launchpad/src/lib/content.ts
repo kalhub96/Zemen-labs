@@ -59,3 +59,23 @@ export type SubmissionItem = {
   reviewedAt: string | null;
   member?: { name: string; email: string };
 };
+
+export type EnrollmentItem = {
+  courseId: string;
+  course: CourseItem;
+  completed: number[];
+  progress: number;
+  enrolledAt: string;
+  lastActivityAt: string;
+  completedAt: string | null;
+};
+
+export type Stats = {
+  streak: number;
+  hours: number;
+  lessonsCompleted: number;
+  coursesCompleted: number;
+  active: number;
+  projectsApproved: number;
+  week: { day: string; label: string; hours: number }[];
+};

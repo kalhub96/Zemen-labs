@@ -75,6 +75,7 @@ export function coursesRouter(db: Database) {
     if (!id) throw notFound();
     const { deletedCount } = await db.courses.deleteOne({ _id: id, tenantId: req.auth!.user.tenantId });
     if (!deletedCount) throw notFound();
+    await db.enrollments.deleteMany({ tenantId: req.auth!.user.tenantId, courseId: id });
     res.status(204).end();
   });
 

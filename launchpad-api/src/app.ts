@@ -9,6 +9,7 @@ import { sessionService } from "./middleware/session.js";
 import { authRouter } from "./routes/auth.js";
 import { coursesRouter } from "./routes/courses.js";
 import { eventsRouter } from "./routes/events.js";
+import { enrollmentsRouter } from "./routes/enrollments.js";
 import { submissionsRouter } from "./routes/submissions.js";
 import { tenantsRouter } from "./routes/tenants.js";
 import { usersRouter } from "./routes/users.js";
@@ -34,6 +35,7 @@ export function createApp(db: Database, cfg: Config) {
   app.use("/courses", coursesRouter(db));
   app.use("/events", eventsRouter(db));
   app.use("/submissions", submissionsRouter(db));
+  app.use("/enrollments", enrollmentsRouter(db));
 
   app.use((_req, _res, next) => next(new AppError(404, "Not found")));
   const onError: ErrorRequestHandler = (err, _req, res, _next) => {
