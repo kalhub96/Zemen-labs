@@ -62,6 +62,24 @@ export type ClubEvent = {
 
 export type Rsvp = { _id: ObjectId; tenantId: ObjectId; eventId: ObjectId; userId: ObjectId; createdAt: Date };
 
+export type SubmissionStatus = "submitted" | "approved" | "changes_requested";
+export type Submission = {
+  _id: ObjectId;
+  tenantId: ObjectId;
+  userId: ObjectId;
+  projectKey: string;
+  projectTitle: string;
+  repoUrl: string;
+  liveUrl: string;
+  notes: string;
+  status: SubmissionStatus;
+  feedback: string;
+  reviewedBy: ObjectId | null;
+  reviewedAt: Date | null;
+  submittedAt: Date;
+  updatedAt: Date;
+};
+
 export type Database = {
   client: MongoClient;
   db: Db;
@@ -71,6 +89,7 @@ export type Database = {
   courses: Collection<Course>;
   events: Collection<ClubEvent>;
   rsvps: Collection<Rsvp>;
+  submissions: Collection<Submission>;
 };
 
 export async function connect(uri: string, dbName: string): Promise<Database> {
@@ -86,6 +105,7 @@ export async function connect(uri: string, dbName: string): Promise<Database> {
     courses: db.collection<Course>("courses"),
     events: db.collection<ClubEvent>("events"),
     rsvps: db.collection<Rsvp>("rsvps"),
+    submissions: db.collection<Submission>("submissions"),
   };
   await ensureIndexes(database);
   return database;
@@ -102,6 +122,8 @@ export async function ensureIndexes(d: Database) {
   await d.courses.createIndex({ tenantId: 1, status: 1, createdAt: -1 });
   await d.events.createIndex({ tenantId: 1, startsAt: 1 });
   await d.rsvps.createIndex({ tenantId: 1, eventId: 1, userId: 1 }, { unique: true });
+  await d.submissions.createIndex({ tenantId: 1, userId: 1, projectKey: 1 }, { unique: true });
+  await d.submissions.createIndex({ tenantId: 1, status: 1, submittedAt: -1 });
 }
 
 export const toObjectId = (id: unknown): ObjectId | null =>

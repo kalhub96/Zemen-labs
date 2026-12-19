@@ -50,6 +50,12 @@ describe("requests that never reach the database", () => {
   it("requires sign in to update the profile", async () => {
     expect((await request(app).patch("/auth/me").set("Origin", origin).send({ name: "Someone" })).status).toBe(401);
   });
+  it("requires sign in for submissions", async () => {
+    expect((await request(app).get("/submissions")).status).toBe(401);
+    expect((await request(app).get("/submissions/mine")).status).toBe(401);
+    expect((await request(app).post("/submissions").set("Origin", origin).send({})).status).toBe(401);
+    expect((await request(app).patch("/submissions/abc").set("Origin", origin).send({})).status).toBe(401);
+  });
   it("requires sign in for courses and events", async () => {
     for (const path of ["/courses", "/courses/abc", "/events", "/events/abc"]) {
       expect((await request(app).get(path)).status).toBe(401);

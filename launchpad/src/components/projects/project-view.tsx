@@ -6,6 +6,10 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Chip, type ChipTone } from "@/components/ui/chip";
 import { Progress } from "@/components/ui/progress";
+import { api } from "@/lib/api";
+import { useResource } from "@/lib/use-resource";
+import { type SubmissionItem } from "@/lib/content";
+import { readError } from "@/components/admin/admin-ui";
 
 const MILESTONES = [
   { id: "m1", title: "Plan and set up", note: "Create the repo, choose the stack and sketch the screens." },
@@ -35,27 +39,52 @@ const REQUIREMENTS = [
 
 const SKILLS = ["React", "TypeScript", "Forms", "State management", "Git"];
 
-type Status = "In progress" | "Submitted for review";
-const statusTone: Record<Status, ChipTone> = { "In progress": "purple", "Submitted for review": "green" };
+const PROJECT_KEY = "task-manager";
+type Status = "In progress" | "Waiting for review" | "Approved" | "Changes requested";
+const statusTone: Record<Status, ChipTone> = { "In progress": "purple", "Waiting for review": "amber", Approved: "green", "Changes requested": "red" };
 
 const GITHUB = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/;
 const WEB = /^https?:\/\/[^\s.]+\.[^\s]+$/;
 
 export function ProjectView() {
+  const { data, error, reload } = useResource<{ items: SubmissionItem[] }>("/submissions/mine");
+  if (error) return <p role="alert" className="rounded-[8px] border border-error/40 bg-chip-red px-3 py-2 text-sm text-chip-red-fg">{error}</p>;
+  if (!data) return <p role="status" className="text-sm text-muted-foreground">Loading project</p>;
+  const existing = data.items.find((i) => i.projectKey === PROJECT_KEY) ?? null;
+  return <ProjectBody key={existing?.id ?? "none"} existing={existing} onSaved={reload} />;
+}
+
+function ProjectBody({ existing, onSaved }: { existing: SubmissionItem | null; onSaved: () => void }) {
   const [done, setDone] = useState<Record<string, boolean>>({ m1: true, m2: true });
   const [tasks, setTasks] = useState(INITIAL_TASKS);
   const [draft, setDraft] = useState("");
-  const [repo, setRepo] = useState("");
-  const [live, setLive] = useState("");
-  const [notes, setNotes] = useState("");
-  const [status, setStatus] = useState<Status>("In progress");
+  const [repo, setRepo] = useState(existing?.repoUrl ?? "");
+  const [live, setLive] = useState(existing?.liveUrl ?? "");
+  const [notes, setNotes] = useState(existing?.notes ?? "");
   const [touched, setTouched] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  const status: Status = !existing ? "In progress" : existing.status === "approved" ? "Approved" : existing.status === "changes_requested" ? "Changes requested" : "Waiting for review";
 
   const mDone = MILESTONES.filter((m) => done[m.id]).length;
   const pct = Math.round((mDone / MILESTONES.length) * 100);
   const repoOk = GITHUB.test(repo.trim());
   const liveOk = live.trim() === "" || WEB.test(live.trim());
-  const canSubmit = repoOk && liveOk && status === "In progress";
+  const canSubmit = repoOk && liveOk && status !== "Approved" && !busy;
+
+  const submit = async () => {
+    setBusy(true);
+    setProblem("");
+    try {
+      await api("/submissions", { method: "POST", body: { projectKey: PROJECT_KEY, repoUrl: repo.trim(), liveUrl: live.trim(), notes: notes.trim() } });
+      onSaved();
+    } catch (err) {
+      const r = readError(err);
+      setProblem(r.fields.repoUrl || r.fields.liveUrl || r.general);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const addTask = (e: React.FormEvent) => {
     e.preventDefault();
@@ -231,18 +260,18 @@ export function ProjectView() {
           </section>
 
           <section className={card} aria-labelledby="notes-h">
-            <h2 id="notes-h" className="text-base font-semibold">Personal notes</h2>
+            <h2 id="notes-h" className="text-base font-semibold">Note for your reviewer</h2>
             <label className="mt-3 block">
-              <span className="sr-only">Personal notes</span>
+              <span className="sr-only">Note for your reviewer</span>
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={5}
-                placeholder="Decisions, blockers, things to ask a mentor"
+                placeholder="Decisions, blockers, things you want feedback on" maxLength={1000}
                 className="w-full resize-y rounded-[8px] border bg-background p-3 text-sm"
               />
             </label>
-            <p className="mt-1 text-xs text-muted-foreground">Notes stay on this page for now.</p>
+            <p className="mt-1 text-xs text-muted-foreground">Sent with your submission.</p>
           </section>
 
           <section className={card} aria-labelledby="submit-h">
@@ -250,15 +279,25 @@ export function ProjectView() {
             <p className="mt-1 text-sm text-muted-foreground">
               {status === "In progress"
                 ? "Add a valid GitHub link to submit your project for review."
-                : "A mentor will review your project and leave feedback."}
+                : status === "Approved"
+                  ? "A mentor approved your project."
+                  : status === "Changes requested"
+                    ? "Update your project, then resubmit it for review."
+                    : "A mentor will review your project and leave feedback. You can still update it."}
             </p>
-            <Button
-              variant="primary"
-              className="mt-4 w-full"
-              disabled={!canSubmit}
-              onClick={() => setStatus("Submitted for review")}
-            >
-              {status === "In progress" ? "Submit project" : "Submitted"}
+            {existing?.feedback ? (
+              <div className="mt-3 rounded-[8px] border bg-raised/50 p-3 text-sm">
+                <p className="font-medium">Mentor feedback</p>
+                <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{existing.feedback}</p>
+              </div>
+            ) : null}
+            {problem ? (
+              <p role="alert" className="mt-3 text-sm text-error">
+                {problem}
+              </p>
+            ) : null}
+            <Button variant="primary" className="mt-4 w-full" disabled={!canSubmit} onClick={submit}>
+              {busy ? "Sending" : status === "In progress" ? "Submit project" : status === "Approved" ? "Approved" : status === "Changes requested" ? "Resubmit project" : "Update submission"}
             </Button>
           </section>
         </aside>
