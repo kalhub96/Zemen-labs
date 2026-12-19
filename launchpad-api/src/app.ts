@@ -7,6 +7,8 @@ import { AppError } from "./lib/errors.js";
 import { cors, originCheck } from "./middleware/security.js";
 import { sessionService } from "./middleware/session.js";
 import { authRouter } from "./routes/auth.js";
+import { coursesRouter } from "./routes/courses.js";
+import { eventsRouter } from "./routes/events.js";
 import { tenantsRouter } from "./routes/tenants.js";
 import { usersRouter } from "./routes/users.js";
 
@@ -28,6 +30,8 @@ export function createApp(db: Database, cfg: Config) {
   app.use(originCheck(cfg), sessions.load);
   app.use("/auth", authRouter(db, cfg, sessions));
   app.use("/users", usersRouter(db, cfg));
+  app.use("/courses", coursesRouter(db));
+  app.use("/events", eventsRouter(db));
 
   app.use((_req, _res, next) => next(new AppError(404, "Not found")));
   const onError: ErrorRequestHandler = (err, _req, res, _next) => {
