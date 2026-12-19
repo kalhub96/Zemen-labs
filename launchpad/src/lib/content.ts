@@ -42,3 +42,20 @@ export function toLocalInput(iso: string) {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
+
+export type SubmissionStatus = "submitted" | "approved" | "changes_requested";
+export const SUBMISSION_LABEL: Record<SubmissionStatus, string> = { submitted: "Waiting for review", approved: "Approved", changes_requested: "Changes requested" };
+
+export type SubmissionItem = {
+  id: string;
+  projectKey: string;
+  projectTitle: string;
+  repoUrl: string;
+  liveUrl: string;
+  notes: string;
+  status: SubmissionStatus;
+  feedback: string;
+  submittedAt: string;
+  reviewedAt: string | null;
+  member?: { name: string; email: string };
+};

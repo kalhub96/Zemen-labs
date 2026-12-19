@@ -1,3 +1,4 @@
+import { FEATURES } from "@/lib/features";
 import { Award, CalendarDays, Code2, Flame, Lightbulb, Play, Sparkles, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -127,20 +128,22 @@ export default function DashboardPage() {
             </ul>
           </section>
 
-          <section className={card} aria-labelledby="event-h">
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <CalendarDays className="h-4 w-4" />
-              <h2 id="event-h" className="text-sm font-medium">
-                Next club event
-              </h2>
-            </div>
-            <p className="mt-2 text-base font-semibold">Git and GitHub for teams</p>
-            <p className="mt-1 text-sm text-muted-foreground">Saturday workshop · 9:00 AM</p>
-            <Button href="/club" variant="secondary" className="mt-4 w-full">
-              <Sparkles className="h-4 w-4" />
-              RSVP in the club page
-            </Button>
-          </section>
+          {FEATURES.club ? (
+            <section className={card} aria-labelledby="event-h">
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <CalendarDays className="h-4 w-4" />
+                <h2 id="event-h" className="text-sm font-medium">
+                  Next club event
+                </h2>
+              </div>
+              <p className="mt-2 text-base font-semibold">Git and GitHub for teams</p>
+              <p className="mt-1 text-sm text-muted-foreground">Saturday workshop · 9:00 AM</p>
+              <Button href="/club" variant="secondary" className="mt-4 w-full">
+                <Sparkles className="h-4 w-4" />
+                RSVP in the club page
+              </Button>
+            </section>
+          ) : null}
         </div>
       </div>
     </div>

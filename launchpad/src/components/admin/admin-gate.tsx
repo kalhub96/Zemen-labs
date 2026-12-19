@@ -10,6 +10,7 @@ const TABS = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/courses", label: "Courses" },
   { href: "/admin/events", label: "Events" },
+  { href: "/admin/submissions", label: "Submissions" },
 ];
 
 /** Shows the admin pages to admins only. The API checks the role again on every request. */

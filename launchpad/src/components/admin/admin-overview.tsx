@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, CalendarDays, FilePen, Users } from "lucide-react";
+import { BookOpen, CalendarDays, ClipboardCheck, FilePen, Users } from "lucide-react";
 import { useResource } from "@/lib/use-resource";
 import type { Page } from "@/lib/content";
 
@@ -22,8 +22,9 @@ export function AdminOverview() {
   const live = useResource<Page<unknown>>("/courses?status=published&limit=1");
   const drafts = useResource<Page<unknown>>("/courses?status=draft&limit=1");
   const events = useResource<Page<unknown>>("/events?limit=1");
+  const review = useResource<Page<unknown>>("/submissions?status=submitted&limit=1");
   const members = useResource<Page<unknown>>("/users?limit=1");
-  const failed = live.error || drafts.error || events.error || members.error;
+  const failed = live.error || drafts.error || events.error || members.error || review.error;
 
   return (
     <div className="space-y-4">
@@ -32,10 +33,11 @@ export function AdminOverview() {
           {failed}
         </p>
       ) : null}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <Tile label="Published courses" value={live.data?.total ?? null} href="/admin/courses" icon={BookOpen} note="Visible to members" />
         <Tile label="Draft courses" value={drafts.data?.total ?? null} href="/admin/courses" icon={FilePen} note="Only admins see these" />
         <Tile label="Upcoming events" value={events.data?.total ?? null} href="/admin/events" icon={CalendarDays} note="Starting from now" />
+        <Tile label="To review" value={review.data?.total ?? null} href="/admin/submissions" icon={ClipboardCheck} note="Submitted projects waiting" />
         <Tile label="Members" value={members.data?.total ?? null} href="/admin" icon={Users} note="Everyone in your club" />
       </div>
     </div>
