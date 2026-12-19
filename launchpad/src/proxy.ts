@@ -24,5 +24,6 @@ export const config = {
     "/learning/:path*",
     "/certificates/:path*",
     "/settings/:path*",
+    "/admin/:path*",
   ],
 };

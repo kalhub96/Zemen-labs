@@ -31,12 +31,46 @@ export type Session = {
   userAgent: string;
 };
 
+export type Course = {
+  _id: ObjectId;
+  tenantId: ObjectId;
+  title: string;
+  summary: string;
+  track: "Full Stack" | "AI and ML" | "Cybersecurity";
+  difficulty: "Beginner" | "Intermediate" | "Advanced";
+  format: "Video" | "Text" | "Interactive";
+  hours: number;
+  lessons: number;
+  author: string;
+  status: "draft" | "published";
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type ClubEvent = {
+  _id: ObjectId;
+  tenantId: ObjectId;
+  title: string;
+  kind: "Workshop" | "Hackathon" | "Study session";
+  startsAt: Date;
+  place: string;
+  description: string;
+  capacity: number | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type Rsvp = { _id: ObjectId; tenantId: ObjectId; eventId: ObjectId; userId: ObjectId; createdAt: Date };
+
 export type Database = {
   client: MongoClient;
   db: Db;
   tenants: Collection<Tenant>;
   users: Collection<User>;
   sessions: Collection<Session>;
+  courses: Collection<Course>;
+  events: Collection<ClubEvent>;
+  rsvps: Collection<Rsvp>;
 };
 
 export async function connect(uri: string, dbName: string): Promise<Database> {
@@ -49,6 +83,9 @@ export async function connect(uri: string, dbName: string): Promise<Database> {
     tenants: db.collection<Tenant>("tenants"),
     users: db.collection<User>("users"),
     sessions: db.collection<Session>("sessions"),
+    courses: db.collection<Course>("courses"),
+    events: db.collection<ClubEvent>("events"),
+    rsvps: db.collection<Rsvp>("rsvps"),
   };
   await ensureIndexes(database);
   return database;
@@ -62,6 +99,10 @@ export async function ensureIndexes(d: Database) {
   await d.sessions.createIndex({ tokenHash: 1 }, { unique: true });
   await d.sessions.createIndex({ userId: 1 });
   await d.sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+  await d.courses.createIndex({ tenantId: 1, status: 1, createdAt: -1 });
+  await d.events.createIndex({ tenantId: 1, startsAt: 1 });
+  await d.rsvps.createIndex({ tenantId: 1, eventId: 1, userId: 1 }, { unique: true });
 }
 
-export const toObjectId = (id: string): ObjectId | null => (ObjectId.isValid(id) && String(new ObjectId(id)) === id ? new ObjectId(id) : null);
+export const toObjectId = (id: unknown): ObjectId | null =>
+  typeof id === "string" && ObjectId.isValid(id) && String(new ObjectId(id)) === id ? new ObjectId(id) : null;

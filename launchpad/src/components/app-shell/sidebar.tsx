@@ -50,6 +50,7 @@ export function Sidebar({
           />
           <div className={cn("min-w-0 flex-1", collapsed && "lg:hidden")}>
             <p className="truncate text-sm font-semibold leading-tight">Zemen Labs</p>
+            <p className="truncate text-xs text-muted-foreground">The era of innovation</p>
           </div>
           <button
             type="button"
@@ -62,7 +63,7 @@ export function Sidebar({
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {NAV.map(({ label, href, icon: Icon, badge, also }) => {
+          {NAV.filter((n) => !n.adminOnly || user.role === "admin").map(({ label, href, icon: Icon, badge, also }) => {
             const active =
               pathname === href ||
               pathname.startsWith(href + "/") ||

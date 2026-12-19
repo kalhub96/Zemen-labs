@@ -50,6 +50,14 @@ describe("requests that never reach the database", () => {
   it("requires sign in to update the profile", async () => {
     expect((await request(app).patch("/auth/me").set("Origin", origin).send({ name: "Someone" })).status).toBe(401);
   });
+  it("requires sign in for courses and events", async () => {
+    for (const path of ["/courses", "/courses/abc", "/events", "/events/abc"]) {
+      expect((await request(app).get(path)).status).toBe(401);
+    }
+    for (const [method, path] of [["post", "/courses"], ["patch", "/courses/abc"], ["delete", "/courses/abc"], ["post", "/events"], ["patch", "/events/abc"], ["delete", "/events/abc"], ["post", "/events/abc/rsvp"], ["delete", "/events/abc/rsvp"]] as const) {
+      expect((await request(app)[method](path).set("Origin", origin).send({})).status).toBe(401);
+    }
+  });
   it("protects tenant bootstrap", async () => {
     expect((await request(app).post("/tenants").send({})).status).toBe(403);
     expect((await request(app).post("/tenants").set("x-bootstrap-token", "wrong").send({})).status).toBe(403);

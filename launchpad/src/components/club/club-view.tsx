@@ -1,26 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import { useUser } from "@/components/auth/user-provider";
+import { api, ApiError } from "@/lib/api";
+import { eventDay, eventTime, type EventItem, type Page } from "@/lib/content";
+import { useResource } from "@/lib/use-resource";
 import { CalendarDays, Check, Clock, MapPin, Megaphone, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Chip, type ChipTone } from "@/components/ui/chip";
 
-type Kind = "Workshop" | "Hackathon" | "Study session";
-
-// Sample data for the prototype.
-const EVENTS: { id: string; title: string; kind: Kind; date: string; time: string; place: string; going: number }[] = [
-  { id: "e1", title: "Git and GitHub for teams", kind: "Workshop", date: "Sat, Dec 19", time: "9:00 AM", place: "Computer lab 2", going: 28 },
-  { id: "e2", title: "React study session", kind: "Study session", date: "Wed, Dec 23", time: "4:00 PM", place: "Library room B", going: 12 },
-  { id: "e3", title: "Club hackathon: build for campus", kind: "Hackathon", date: "Sat, Jan 9", time: "8:30 AM", place: "Main hall", going: 41 },
-];
-
-const kindTone: Record<Kind, ChipTone> = { Workshop: "purple", Hackathon: "amber", "Study session": "blue" };
+const kindTone: Record<string, ChipTone> = { Workshop: "purple", Hackathon: "amber", "Study session": "blue" };
 
 const LEADERS = [
   { name: "Hana Tesfaye", hours: 14.5, streak: 31 },
   { name: "Samuel Bekele", hours: 13, streak: 19 },
-  { name: "Dawit Alemu", hours: 12, streak: 12, me: true },
+  { name: "Dawit Alemu", hours: 12, streak: 12 },
   { name: "Marta Girma", hours: 9.5, streak: 8 },
   { name: "Yonas Haile", hours: 8, streak: 5 },
   { name: "Selam Worku", hours: 6.5, streak: 4 },
@@ -33,7 +28,23 @@ const NEWS = [
 ];
 
 export function ClubView() {
-  const [going, setGoing] = useState<Record<string, boolean>>({});
+  const { user } = useUser();
+  const { data, error, loading, reload } = useResource<Page<EventItem>>("/events?limit=50");
+  const [changed, setChanged] = useState<Record<string, EventItem>>({});
+  const [rsvpMsg, setRsvpMsg] = useState("");
+  const events = (data?.items ?? []).map((e) => changed[e.id] ?? e);
+
+  const toggle = async (e: EventItem) => {
+    setRsvpMsg("");
+    try {
+      const next = await api<EventItem>(`/events/${e.id}/rsvp`, { method: e.mine ? "DELETE" : "POST" });
+      setChanged((c) => ({ ...c, [e.id]: next }));
+    } catch (err) {
+      setRsvpMsg(err instanceof ApiError ? err.message : "Could not save your RSVP");
+      reload();
+    }
+  };
+
   const card = "rounded-[12px] border bg-card p-5";
 
   return (
@@ -50,38 +61,51 @@ export function ClubView() {
               <CalendarDays className="h-4 w-4 text-muted-foreground" />
               Upcoming events
             </h2>
-            <ul className="mt-4 space-y-3">
-              {EVENTS.map((e) => {
-                const on = !!going[e.id];
-                return (
+            <p role="alert" className="mt-3 min-h-4 text-xs text-error">{rsvpMsg}</p>
+            {error ? (
+              <p role="alert" className="mt-4 text-sm text-error">{error}</p>
+            ) : loading && !data ? (
+              <p role="status" className="mt-4 text-sm text-muted-foreground">Loading events</p>
+            ) : events.length === 0 ? (
+              <p className="mt-4 rounded-[10px] border p-6 text-center text-sm text-muted-foreground">No upcoming events yet. Check back soon.</p>
+            ) : (
+              <ul className="mt-2 space-y-3">
+                {events.map((e) => (
                   <li key={e.id} className="flex flex-col gap-3 rounded-[10px] border p-4 sm:flex-row sm:items-center">
                     <div className="min-w-0 flex-1">
                       <Chip tone={kindTone[e.kind]}>{e.kind}</Chip>
                       <h3 className="mt-2 font-medium">{e.title}</h3>
+                      {e.description ? <p className="mt-1 text-sm text-muted-foreground">{e.description}</p> : null}
                       <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                        <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />{e.date}</span>
-                        <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{e.time}</span>
+                        <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />{eventDay(e.startsAt)}</span>
+                        <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{eventTime(e.startsAt)}</span>
                         <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{e.place}</span>
-                        <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />{e.going + (on ? 1 : 0)} going</span>
+                        <span className="inline-flex items-center gap-1">
+                          <Users className="h-3.5 w-3.5" />
+                          {e.going}{e.capacity !== null ? ` of ${e.capacity}` : ""} going
+                        </span>
                       </p>
                     </div>
                     <Button
-                      variant={on ? "secondary" : "primary"}
-                      aria-pressed={on}
-                      onClick={() => setGoing((g) => ({ ...g, [e.id]: !g[e.id] }))}
+                      variant={e.mine ? "secondary" : "primary"}
+                      aria-pressed={e.mine}
+                      disabled={e.full && !e.mine}
+                      onClick={() => toggle(e)}
                     >
-                      {on ? (
+                      {e.mine ? (
                         <>
                           <Check className="h-4 w-4 text-success" /> Going
                         </>
+                      ) : e.full ? (
+                        "Full"
                       ) : (
                         "RSVP"
                       )}
                     </Button>
                   </li>
-                );
-              })}
-            </ul>
+                ))}
+              </ul>
+            )}
           </section>
 
           <section className={card} aria-labelledby="news-h">
@@ -119,9 +143,9 @@ export function ClubView() {
               </thead>
               <tbody>
                 {LEADERS.map((l, i) => (
-                  <tr key={l.name} className={cn("border-b last:border-0", l.me && "bg-chip-purple font-medium text-chip-purple-fg")}>
+                  <tr key={l.name} className={cn("border-b last:border-0", l.name === user.name && "bg-chip-purple font-medium text-chip-purple-fg")}>
                     <td className="py-2.5 pl-2 pr-2 tabular-nums">{i + 1}</td>
-                    <td className="py-2.5">{l.name}{l.me ? " (you)" : ""}</td>
+                    <td className="py-2.5">{l.name}{l.name === user.name ? " (you)" : ""}</td>
                     <td className="py-2.5 text-right tabular-nums">{l.hours}</td>
                     <td className="py-2.5 pl-3 pr-2 text-right tabular-nums">{l.streak} days</td>
                   </tr>

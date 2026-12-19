@@ -6,11 +6,12 @@ import {
   LayoutGrid,
   Map,
   Settings,
+  ShieldCheck,
   Users,
   type LucideIcon,
 } from "lucide-react";
 
-export type NavItem = { label: string; href: string; icon: LucideIcon; badge?: number; also?: string[] };
+export type NavItem = { label: string; href: string; icon: LucideIcon; badge?: number; also?: string[]; adminOnly?: boolean };
 
 export const NAV: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutGrid },
@@ -20,6 +21,7 @@ export const NAV: NavItem[] = [
   { label: "Projects", href: "/projects", icon: Code2 },
   { label: "Certificates", href: "/certificates", icon: Award },
   { label: "Club", href: "/club", icon: Users, badge: 3 },
+  { label: "Admin", href: "/admin", icon: ShieldCheck, adminOnly: true },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 

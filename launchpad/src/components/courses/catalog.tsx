@@ -1,29 +1,30 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Clock, ListChecks, Search, Star } from "lucide-react";
+import { Clock, ListChecks, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { COURSES, type Course } from "@/lib/courses";
+import { DIFFICULTIES, FORMATS, TRACKS, type CourseItem, type Page } from "@/lib/content";
+import { useResource } from "@/lib/use-resource";
 import { Button } from "@/components/ui/button";
 import { Chip, type ChipTone } from "@/components/ui/chip";
-import { Progress } from "@/components/ui/progress";
 
 const groups = [
-  { key: "track", label: "Track", options: ["Full Stack", "AI and ML", "Cybersecurity"] },
-  { key: "difficulty", label: "Difficulty", options: ["Beginner", "Intermediate", "Advanced"] },
-  { key: "format", label: "Format", options: ["Video", "Text", "Interactive"] },
-  { key: "status", label: "Status", options: ["Not started", "In progress", "Completed"] },
+  { key: "track", label: "Track", options: TRACKS },
+  { key: "difficulty", label: "Difficulty", options: DIFFICULTIES },
+  { key: "format", label: "Format", options: FORMATS },
 ] as const;
 
 type Key = (typeof groups)[number]["key"];
 
-const trackTone: Record<Course["track"], ChipTone> = {
+const trackTone: Record<CourseItem["track"], ChipTone> = {
   "Full Stack": "purple",
   "AI and ML": "blue",
   Cybersecurity: "amber",
 };
 
 export function Catalog() {
+  const { data, error, loading, reload } = useResource<Page<CourseItem>>("/courses?limit=100");
+  const COURSES = useMemo(() => data?.items ?? [], [data]);
   const [q, setQ] = useState("");
   const [filters, setFilters] = useState<Partial<Record<Key, string>>>({});
 
@@ -37,7 +38,7 @@ export function Catalog() {
           c.title.toLowerCase().includes(q.trim().toLowerCase()) &&
           groups.every(({ key }) => !filters[key] || c[key] === filters[key]),
       ),
-    [q, filters],
+    [COURSES, q, filters],
   );
 
   const active = Object.values(filters).some(Boolean) || q;
@@ -97,15 +98,21 @@ export function Catalog() {
       </div>
 
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        {list.length} {list.length === 1 ? "course" : "courses"}
+        {loading && !data ? "Loading courses" : `${list.length} ${list.length === 1 ? "course" : "courses"}`}
       </p>
 
-      {list.length === 0 ? (
+      {error ? (
+        <div role="alert" className="rounded-[12px] border bg-card p-8 text-center">
+          <p className="font-medium">Could not load courses</p>
+          <p className="mt-1 text-sm text-muted-foreground">{error}</p>
+          <Button className="mt-4" onClick={reload}>Try again</Button>
+        </div>
+      ) : data && list.length === 0 ? (
         <div className="rounded-[12px] border bg-card p-10 text-center">
           <p className="font-medium">No courses match these filters</p>
           <p className="mt-1 text-sm text-muted-foreground">Try removing a filter or searching for something else.</p>
         </div>
-      ) : (
+      ) : data ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((c) => (
             <article key={c.id} className="flex flex-col rounded-[12px] border bg-card p-5">
@@ -119,27 +126,16 @@ export function Catalog() {
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{c.hours} hours</span>
                 <span className="inline-flex items-center gap-1"><ListChecks className="h-3.5 w-3.5" />{c.lessons} lessons</span>
-                <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5" />{c.rating}</span>
               </div>
               <div className="mt-auto pt-4">
-                {c.progress > 0 ? (
-                  <div className="mb-3 flex items-center gap-3">
-                    <Progress value={c.progress} label={`${c.title} progress`} className="flex-1" />
-                    <span className="text-xs tabular-nums text-muted-foreground">{c.progress}%</span>
-                  </div>
-                ) : null}
-                <Button
-                  href="/learning"
-                  variant={c.status === "In progress" ? "primary" : "secondary"}
-                  className="w-full"
-                >
-                  {c.status === "Completed" ? "Review course" : c.status === "In progress" ? "Continue course" : "Start course"}
+                <Button href="/learning" variant="secondary" className="w-full">
+                  Start course
                 </Button>
               </div>
             </article>
           ))}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
