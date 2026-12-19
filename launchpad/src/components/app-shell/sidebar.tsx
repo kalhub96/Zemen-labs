@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useUser } from "@/components/auth/user-provider";
 import { NAV } from "./nav";
+import { useStats } from "@/components/progress/stats-provider";
 
 export function Sidebar({
   collapsed,
@@ -22,6 +23,7 @@ export function Sidebar({
 }) {
   const pathname = usePathname();
   const { user, signOut } = useUser();
+  const { stats } = useStats();
 
   return (
     <>
@@ -63,7 +65,8 @@ export function Sidebar({
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {NAV.filter((n) => !n.adminOnly || user.role === "admin").map(({ label, href, icon: Icon, badge, also }) => {
+          {NAV.filter((n) => !n.adminOnly || user.role === "admin").map(({ label, href, icon: Icon, also }) => {
+            const badge = href === "/learning" ? stats?.active : undefined;
             const active =
               pathname === href ||
               pathname.startsWith(href + "/") ||

@@ -80,6 +80,29 @@ export type Submission = {
   updatedAt: Date;
 };
 
+export type Enrollment = {
+  _id: ObjectId;
+  tenantId: ObjectId;
+  userId: ObjectId;
+  courseId: ObjectId;
+  completed: number[];
+  /** Lessons that already counted toward activity, so undo and redo cannot farm a streak. */
+  credited: number[];
+  enrolledAt: Date;
+  lastActivityAt: Date;
+  completedAt: Date | null;
+};
+
+/** One row per member per day (East Africa Time) with the work done that day. */
+export type Activity = {
+  _id: ObjectId;
+  tenantId: ObjectId;
+  userId: ObjectId;
+  day: string;
+  lessons: number;
+  minutes: number;
+};
+
 export type Database = {
   client: MongoClient;
   db: Db;
@@ -90,6 +113,8 @@ export type Database = {
   events: Collection<ClubEvent>;
   rsvps: Collection<Rsvp>;
   submissions: Collection<Submission>;
+  enrollments: Collection<Enrollment>;
+  activity: Collection<Activity>;
 };
 
 export async function connect(uri: string, dbName: string): Promise<Database> {
@@ -106,6 +131,8 @@ export async function connect(uri: string, dbName: string): Promise<Database> {
     events: db.collection<ClubEvent>("events"),
     rsvps: db.collection<Rsvp>("rsvps"),
     submissions: db.collection<Submission>("submissions"),
+    enrollments: db.collection<Enrollment>("enrollments"),
+    activity: db.collection<Activity>("activity"),
   };
   await ensureIndexes(database);
   return database;
@@ -124,6 +151,9 @@ export async function ensureIndexes(d: Database) {
   await d.rsvps.createIndex({ tenantId: 1, eventId: 1, userId: 1 }, { unique: true });
   await d.submissions.createIndex({ tenantId: 1, userId: 1, projectKey: 1 }, { unique: true });
   await d.submissions.createIndex({ tenantId: 1, status: 1, submittedAt: -1 });
+  await d.enrollments.createIndex({ tenantId: 1, userId: 1, courseId: 1 }, { unique: true });
+  await d.enrollments.createIndex({ tenantId: 1, courseId: 1 });
+  await d.activity.createIndex({ tenantId: 1, userId: 1, day: 1 }, { unique: true });
 }
 
 export const toObjectId = (id: unknown): ObjectId | null =>

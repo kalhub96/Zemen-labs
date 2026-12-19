@@ -17,7 +17,7 @@ export type NavItem = { label: string; href: string; icon: LucideIcon; badge?: n
 const ALL_NAV: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutGrid },
   { label: "Explore courses", href: "/courses", icon: Compass },
-  { label: "My learning", href: "/learning", icon: BookOpen, badge: 3, also: ["/lesson", "/exercise"] },
+  { label: "My learning", href: "/learning", icon: BookOpen, also: ["/lesson", "/exercise"] },
   { label: "Roadmaps", href: "/roadmaps", icon: Map },
   { label: "Projects", href: "/projects", icon: Code2 },
   { label: "Certificates", href: "/certificates", icon: Award },

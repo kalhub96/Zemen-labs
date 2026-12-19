@@ -3,10 +3,11 @@
 import { Bell, Flame, Menu, Search } from "lucide-react";
 import { Chip } from "@/components/ui/chip";
 import { useUser } from "@/components/auth/user-provider";
-import { user as sample } from "./nav";
+import { useStats } from "@/components/progress/stats-provider";
 
 export function Topbar({ onOpenMobile }: { onOpenMobile: () => void }) {
   const { user } = useUser();
+  const { stats } = useStats();
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-card px-4 sm:px-6">
       <button
@@ -29,10 +30,12 @@ export function Topbar({ onOpenMobile }: { onOpenMobile: () => void }) {
       </label>
 
       <div className="ml-auto flex items-center gap-2">
-        <Chip tone="amber" className="hidden sm:inline-flex">
-          <Flame className="h-3.5 w-3.5" />
-          {sample.streak}-day streak
-        </Chip>
+        {stats ? (
+          <Chip tone="amber" className="hidden sm:inline-flex">
+            <Flame className="h-3.5 w-3.5" />
+            {stats.streak}-day streak
+          </Chip>
+        ) : null}
         <button
           type="button"
           aria-label="Notifications"

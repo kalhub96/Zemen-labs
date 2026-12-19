@@ -4,27 +4,21 @@ import { useState } from "react";
 import { BarChart3, Table2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const week = [
-  { day: "Mon", hours: 1.5 },
-  { day: "Tue", hours: 2 },
-  { day: "Wed", hours: 0.5 },
-  { day: "Thu", hours: 2.5 },
-  { day: "Fri", hours: 1 },
-  { day: "Sat", hours: 3 },
-  { day: "Sun", hours: 1.5 },
-];
+import { useStats } from "@/components/progress/stats-provider";
 
 export function WeeklyActivity() {
   const [view, setView] = useState<"chart" | "table">("chart");
-  const max = 4;
-  const total = week.reduce((s, d) => s + d.hours, 0);
+  const { stats } = useStats();
+  const week = (stats?.week ?? []).map((d) => ({ day: d.label, hours: d.hours }));
+  const max = Math.max(4, ...week.map((d) => d.hours));
+  const total = Math.round(week.reduce((s, d) => s + d.hours, 0) * 10) / 10;
 
   return (
     <section className="rounded-[12px] border bg-card p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold">Weekly activity</h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">{total} hours of learning this week</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{stats ? `${total} hours of learning in the last 7 days` : "Loading"}</p>
         </div>
         <div role="group" aria-label="Activity view" className="inline-flex rounded-[8px] border p-0.5">
           {(
