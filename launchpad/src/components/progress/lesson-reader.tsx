@@ -8,6 +8,7 @@ import { api } from "@/lib/api";
 import type { EnrollmentItem, LessonView } from "@/lib/content";
 import { useResource } from "@/lib/use-resource";
 import { readError } from "@/components/admin/admin-ui";
+import { LessonBody } from "@/components/lesson/lesson-body";
 import { useStats } from "./stats-provider";
 
 export function LessonReader({ courseId, lessonId }: { courseId: string; lessonId: string }) {
@@ -54,8 +55,8 @@ export function LessonReader({ courseId, lessonId }: { courseId: string; lessonI
         <p className="text-sm text-muted-foreground">Lesson {l.position} of {l.total} · {l.minutes} minutes</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{l.title}</h1>
       </header>
-      <div className="whitespace-pre-wrap rounded-[12px] border bg-card p-6 leading-7">
-        {l.body ? l.body : <span className="text-muted-foreground">The mentor has not written this lesson yet.</span>}
+      <div className="rounded-[12px] border bg-card p-6 [&>*:first-child]:mt-0">
+        {l.body ? <LessonBody text={l.body} /> : <span className="text-muted-foreground">The mentor has not written this lesson yet.</span>}
       </div>
       {problem ? <p role="alert" className="text-sm text-error">{problem}</p> : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
