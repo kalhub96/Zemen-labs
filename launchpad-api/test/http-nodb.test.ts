@@ -63,7 +63,7 @@ describe("requests that never reach the database", () => {
     expect((await request(app).post("/enrollments/abc/lessons/1").set("Origin", origin)).status).toBe(401);
   });
   it("requires sign in for lessons, roadmaps, announcements, certificates and project progress", async () => {
-    for (const path of ["/courses/abc/lessons", "/roadmaps", "/roadmaps/abc", "/announcements", "/certificates/mine", "/project-progress/task-manager"]) {
+    for (const path of ["/courses/abc/lessons", "/roadmaps", "/roadmaps/abc", "/announcements", "/certificates/mine", "/project-progress/task-manager", "/search?q=abc", "/notifications"]) {
       expect((await request(app).get(path)).status, path).toBe(401);
     }
     expect((await request(app).post("/roadmaps").set("Origin", origin).send({})).status).toBe(401);
@@ -83,5 +83,12 @@ describe("requests that never reach the database", () => {
   });
   it("returns 404 for unknown routes", async () => {
     expect((await request(app).get("/nope")).status).toBe(404);
+  });
+  it("rejects malformed reset and verify requests before touching the database", async () => {
+    expect((await request(app).post("/auth/reset").set("Origin", origin).send({ token: "short", next: "Passw0rdOne" })).status).toBe(400);
+    expect((await request(app).post("/auth/reset").set("Origin", origin).send({ token: "x".repeat(43), next: "weak" })).status).toBe(400);
+    expect((await request(app).post("/auth/verify").set("Origin", origin).send({})).status).toBe(400);
+    expect((await request(app).post("/auth/forgot").set("Origin", origin).send({ tenant: "smu-cs", email: "nope" })).status).toBe(400);
+    expect((await request(app).post("/auth/verify/resend").set("Origin", origin).send({})).status).toBe(401);
   });
 });

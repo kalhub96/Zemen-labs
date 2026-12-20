@@ -16,8 +16,21 @@ export type User = {
   failedLogins: number;
   lockedUntil: Date | null;
   prefs?: Prefs;
+  // Missing means an older account, treated as verified.
+  emailVerified?: boolean;
+  notificationsSeenAt?: Date;
   createdAt: Date;
   updatedAt: Date;
+};
+
+export type AuthToken = {
+  _id: ObjectId;
+  tenantId: ObjectId;
+  userId: ObjectId;
+  kind: "reset" | "verify";
+  tokenHash: string;
+  createdAt: Date;
+  expiresAt: Date;
 };
 
 export type Session = {
@@ -179,6 +192,7 @@ export type Database = {
   db: Db;
   tenants: Collection<Tenant>;
   users: Collection<User>;
+  authTokens: Collection<AuthToken>;
   sessions: Collection<Session>;
   courses: Collection<Course>;
   events: Collection<ClubEvent>;
@@ -202,6 +216,7 @@ export async function connect(uri: string, dbName: string): Promise<Database> {
     db,
     tenants: db.collection<Tenant>("tenants"),
     users: db.collection<User>("users"),
+    authTokens: db.collection<AuthToken>("authTokens"),
     sessions: db.collection<Session>("sessions"),
     courses: db.collection<Course>("courses"),
     events: db.collection<ClubEvent>("events"),
@@ -224,6 +239,9 @@ export async function ensureIndexes(d: Database) {
   // Email is unique inside a tenant, not across tenants.
   await d.users.createIndex({ tenantId: 1, email: 1 }, { unique: true });
   await d.users.createIndex({ tenantId: 1, role: 1, createdAt: -1 });
+  await d.authTokens.createIndex({ tokenHash: 1 }, { unique: true });
+  await d.authTokens.createIndex({ userId: 1, kind: 1 });
+  await d.authTokens.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
   await d.sessions.createIndex({ tokenHash: 1 }, { unique: true });
   await d.sessions.createIndex({ userId: 1 });
   await d.sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });

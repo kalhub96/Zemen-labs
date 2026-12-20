@@ -10,6 +10,9 @@ const schema = z.object({
   WEB_ORIGIN: z.string().url().default("http://localhost:3000"),
   SESSION_IDLE_MINUTES: z.coerce.number().int().default(120),
   SESSION_ABSOLUTE_DAYS: z.coerce.number().int().default(7),
+  // Leave SMTP_URL empty to print emails in the server log instead of sending them.
+  SMTP_URL: z.string().default(""),
+  MAIL_FROM: z.string().default("Zemen Labs <no-reply@localhost>"),
 });
 
 export type Config = z.infer<typeof schema> & { cookieSecure: boolean; cookieName: string };
