@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowLeft, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LessonBody } from "@/components/lesson/lesson-body";
 import { Chip } from "@/components/ui/chip";
 import { Modal } from "@/components/ui/modal";
 import { TextField } from "@/components/auth/auth-fields";
@@ -49,6 +50,23 @@ function LessonForm({ courseId, lesson, onClose, onSaved }: { courseId: string; 
       <TextField label="Title" name="title" value={f.title} onChange={set("title")} error={errors.title} />
       <TextField label="Minutes" name="minutes" type="number" min="1" step="1" value={f.minutes} onChange={set("minutes")} error={errors.minutes} />
       <TextAreaField label="Lesson text" name="body" rows={10} value={f.body} onChange={set("body")} error={errors.body} placeholder="Explain the idea, show an example, finish with a small task." />
+      <details className="rounded-[8px] border bg-raised/50 px-3 py-2 text-xs text-muted-foreground">
+        <summary className="cursor-pointer font-medium text-foreground">Formatting help</summary>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>## Heading and ### Subheading, a blank line between paragraphs</li>
+          <li>Lists start with - or 1. and `code` and **bold** work inline</li>
+          <li>Callouts: a line starting with &gt; Tip: or &gt; Note: or &gt; Warning:</li>
+          <li>Code: three backticks and a language (html css js ts jsx bash sql json text), then three backticks to close</li>
+          <li>Live editor students can run: three backticks followed by the word live, HTML with style and script inside, three backticks to close</li>
+          <li>YouTube video on its own line: @video https://www.youtube.com/watch?v=ID | Caption</li>
+        </ul>
+      </details>
+      {f.body.trim() ? (
+        <details className="rounded-[8px] border px-3 py-2">
+          <summary className="cursor-pointer text-sm font-medium">Preview</summary>
+          <div className="mt-3 text-sm"><LessonBody text={f.body} /></div>
+        </details>
+      ) : null}
       {general ? <p role="alert" className="rounded-[8px] border border-error/40 bg-chip-red px-3 py-2 text-sm text-chip-red-fg">{general}</p> : null}
       <FormActions busy={busy} onCancel={onClose} submitLabel={lesson ? "Save changes" : "Add lesson"} />
     </form>

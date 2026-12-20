@@ -23,7 +23,6 @@ export function certificateSvg(c: CertificateItem, holder: string): string {
 <text x="600" y="615" font-size="22" fill="#4b5563">${c.hours} hours of learning</text>
 <text x="300" y="730" font-size="20" fill="#1b2430">Issued ${esc(issuedOn(c.issuedAt))}</text>
 <text x="900" y="730" font-size="20" fill="#1b2430">Credential ${esc(c.credential)}</text>
-<text x="600" y="775" font-size="18" fill="#8a6d00">The era of innovation</text>
 </g>
 </svg>
 `;

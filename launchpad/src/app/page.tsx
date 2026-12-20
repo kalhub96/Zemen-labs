@@ -6,7 +6,7 @@ import { Chip, type ChipTone } from "@/components/ui/chip";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ProductPreview } from "@/components/landing/product-preview";
 
-export const metadata = { title: "Zemen Labs | The era of innovation" };
+export const metadata = { title: "Zemen Labs" };
 
 const steps = [
   { icon: Map, title: "Follow a roadmap", text: "See every topic from beginner to professional and always know the next step." },
@@ -42,8 +42,7 @@ export default function Welcome() {
       <main className="flex-1">
         <section className="mx-auto grid max-w-[1120px] items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-20">
           <div>
-            <Chip tone="purple">The era of innovation</Chip>
-            <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+            <h1 className=" text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
               Build skills. Follow your roadmap. Become production-ready.
             </h1>
             <p className="mt-4 max-w-xl text-lg text-muted-foreground">
@@ -101,7 +100,6 @@ export default function Welcome() {
               Powered by <span className="font-semibold text-foreground">Zemen Labs</span>
             </p>
           </div>
-          <p className="text-xs text-muted-foreground">The era of innovation</p>
         </div>
       </footer>
     </div>

@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Zemen Labs",
-  description: "The era of innovation. The learning platform of the computer science club.",
+  description: "The learning platform of the computer science club.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

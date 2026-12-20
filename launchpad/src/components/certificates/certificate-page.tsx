@@ -38,7 +38,6 @@ export function CertificatePage({ id }: { id: string }) {
                 <span>Issued {issuedOn(cert.issuedAt)}</span>
                 <span>Credential {cert.credential}</span>
               </div>
-              <p className="mt-6 text-xs text-[#8a6d00]">The era of innovation</p>
             </div>
           </article>
           <div className="mx-auto max-w-[860px]">

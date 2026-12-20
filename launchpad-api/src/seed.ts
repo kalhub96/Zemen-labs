@@ -1,5 +1,8 @@
 import { loadConfig } from "./config.js";
 import { connect } from "./db.js";
+import { FULLSTACK } from "./content/fullstack.generated.js";
+import { VIDEOS } from "./content/videos.js";
+import { syncFullStack, type NodePlan } from "./lib/fullstack-sync.js";
 
 // Usage: npm run seed -- smu-cs
 // Adds the starter courses and events to a club. Skips anything the club already has.
@@ -113,5 +116,23 @@ if ((await db.events.countDocuments({ tenantId: tenant._id })) === 0) {
   ] as never);
   console.log("Added 3 events");
 } else console.log("Events already exist, skipped");
+
+// The Full Stack path is kept in step with the packed lesson content every time. Lesson ids and member progress are kept.
+if (FULLSTACK.length) {
+  const nodes: NodePlan[] = [
+    ["HTML and CSS", "Beginner", "Easy", "3 weeks", "HTML and CSS Basics", "Structure and style your first web pages.", ["Write semantic HTML", "Style with CSS", "Build responsive layouts with flexbox and grid"]],
+    ["JavaScript", "Beginner", "Medium", "4 weeks", "JavaScript Essentials", "The language of the web.", ["Use variables, functions, arrays and objects", "Change a page with the DOM and events", "Work with async code"]],
+    ["Git and GitHub", "Beginner", "Easy", "1 week", "Git and GitHub", "Track changes and work in a team.", ["Commit, branch and merge", "Push to GitHub and open pull requests"]],
+    ["React", "Intermediate", "Medium", "4 weeks", "React Fundamentals", "Build interfaces from components.", ["Write components with props and state", "Fetch data with effects", "Build a small app"]],
+    ["TypeScript", "Intermediate", "Medium", "2 weeks", "TypeScript Basics", "Add types to JavaScript.", ["Describe data with types", "Use unions, generics and utility types"]],
+    ["Node.js and REST APIs", "Advanced", "Medium", "4 weeks", "Node.js and REST APIs", "Write the server side.", ["Build an Express API", "Validate input and handle errors", "Store users safely"]],
+    ["Databases", "Advanced", "Hard", "3 weeks", "SQL and Database Design", "Store and query data.", ["Query with SELECT and joins", "Design tables and indexes"]],
+    ["Docker and deployment", "Professional", "Hard", "2 weeks", "Docker and Deployment", "Ship it with confidence.", ["Containerize an app", "Deploy with HTTPS"]],
+    ["Testing", "Professional", "Medium", "2 weeks", null, "Prove that it works.", []],
+    ["CI/CD", "Professional", "Hard", "2 weeks", null, "Automate checks and releases.", []],
+  ];
+  const r = await syncFullStack(db, tenant._id, FULLSTACK, VIDEOS, { title: "Full Stack Development", summary: "From your first web page to deploying a full application.", nodes });
+  console.log(`Full Stack content: ${r.added} courses added, ${r.updated} updated, ${r.lessons} lessons in sync`);
+}
 
 await db.client.close();
