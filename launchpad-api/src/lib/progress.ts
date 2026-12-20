@@ -24,3 +24,19 @@ export function streakOf(activeDays: Set<string>, today: string) {
 }
 
 export const percent = (done: number, total: number) => (total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0);
+
+/** The longest run of consecutive active days. */
+export function bestStreakOf(activeDays: Set<string>) {
+  let best = 0;
+  for (const d of activeDays) {
+    if (activeDays.has(addDays(d, -1))) continue;
+    let n = 0;
+    let cursor = d;
+    while (activeDays.has(cursor)) {
+      n++;
+      cursor = addDays(cursor, 1);
+    }
+    if (n > best) best = n;
+  }
+  return best;
+}

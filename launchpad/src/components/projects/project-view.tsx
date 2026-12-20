@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, Clock, GitBranch, Globe, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -19,9 +19,9 @@ const MILESTONES = [
 ];
 
 const INITIAL_TASKS = [
-  { id: "t1", text: "Create the GitHub repository", done: true },
-  { id: "t2", text: "Set up the project with Next.js and Tailwind", done: true },
-  { id: "t3", text: "Design the task card component", done: true },
+  { id: "t1", text: "Create the GitHub repository", done: false },
+  { id: "t2", text: "Set up the project with Next.js and Tailwind", done: false },
+  { id: "t3", text: "Design the task card component", done: false },
   { id: "t4", text: "Build the task list page", done: false },
   { id: "t5", text: "Add a form to create a task", done: false },
   { id: "t6", text: "Edit and delete tasks", done: false },
@@ -46,17 +46,32 @@ const statusTone: Record<Status, ChipTone> = { "In progress": "purple", "Waiting
 const GITHUB = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/;
 const WEB = /^https?:\/\/[^\s.]+\.[^\s]+$/;
 
+type Progress = { milestones: string[]; tasks: Task[] | null };
+type Task = { id: string; text: string; done: boolean };
+
 export function ProjectView() {
   const { data, error, reload } = useResource<{ items: SubmissionItem[] }>("/submissions/mine");
+  const prog = useResource<Progress>(`/project-progress/${PROJECT_KEY}`);
+  if (prog.error) return <p role="alert" className="rounded-[8px] border border-error/40 bg-chip-red px-3 py-2 text-sm text-chip-red-fg">{prog.error}</p>;
+  if (!prog.data) return <p role="status" className="text-sm text-muted-foreground">Loading project</p>;
   if (error) return <p role="alert" className="rounded-[8px] border border-error/40 bg-chip-red px-3 py-2 text-sm text-chip-red-fg">{error}</p>;
   if (!data) return <p role="status" className="text-sm text-muted-foreground">Loading project</p>;
   const existing = data.items.find((i) => i.projectKey === PROJECT_KEY) ?? null;
-  return <ProjectBody key={existing?.id ?? "none"} existing={existing} onSaved={reload} />;
+  return <ProjectBody key={existing?.id ?? "none"} existing={existing} onSaved={reload} saved={prog.data} />;
 }
 
-function ProjectBody({ existing, onSaved }: { existing: SubmissionItem | null; onSaved: () => void }) {
-  const [done, setDone] = useState<Record<string, boolean>>({ m1: true, m2: true });
-  const [tasks, setTasks] = useState(INITIAL_TASKS);
+function ProjectBody({ existing, onSaved, saved }: { existing: SubmissionItem | null; onSaved: () => void; saved: Progress }) {
+  const [done, setDone] = useState<Record<string, boolean>>(() => Object.fromEntries(saved.milestones.map((m) => [m, true])));
+  const [tasks, setTasks] = useState<Task[]>(saved.tasks ?? INITIAL_TASKS);
+  const [saveError, setSaveError] = useState("");
+  const nextId = useRef(saved.tasks ? saved.tasks.length + 100 : 100);
+
+  const persist = (nextDone: Record<string, boolean>, nextTasks: Task[]) => {
+    setDone(nextDone);
+    setTasks(nextTasks);
+    setSaveError("");
+    api(`/project-progress/${PROJECT_KEY}`, { method: "PUT", body: { milestones: Object.keys(nextDone).filter((k) => nextDone[k]), tasks: nextTasks } }).catch(() => setSaveError("Could not save your progress. Check your connection."));
+  };
   const [draft, setDraft] = useState("");
   const [repo, setRepo] = useState(existing?.repoUrl ?? "");
   const [live, setLive] = useState(existing?.liveUrl ?? "");
@@ -90,7 +105,7 @@ function ProjectBody({ existing, onSaved }: { existing: SubmissionItem | null; o
     e.preventDefault();
     const text = draft.trim();
     if (!text) return;
-    setTasks((t) => [...t, { id: "t" + Date.now(), text, done: false }]);
+    persist(done, [...tasks, { id: "t" + (nextId.current++), text, done: false }]);
     setDraft("");
   };
 
@@ -164,7 +179,7 @@ function ProjectBody({ existing, onSaved }: { existing: SubmissionItem | null; o
                     <input
                       type="checkbox"
                       checked={!!done[m.id]}
-                      onChange={(e) => setDone((d) => ({ ...d, [m.id]: e.target.checked }))}
+                      onChange={(e) => persist({ ...done, [m.id]: e.target.checked }, tasks)}
                       className="mt-1 h-4 w-4 accent-[var(--primary)]"
                     />
                     <span>
@@ -193,9 +208,7 @@ function ProjectBody({ existing, onSaved }: { existing: SubmissionItem | null; o
                     <input
                       type="checkbox"
                       checked={t.done}
-                      onChange={(e) =>
-                        setTasks((list) => list.map((x) => (x.id === t.id ? { ...x, done: e.target.checked } : x)))
-                      }
+                      onChange={(e) => persist(done, tasks.map((x) => (x.id === t.id ? { ...x, done: e.target.checked } : x)))}
                       className="h-4 w-4 accent-[var(--primary)]"
                     />
                     <span className={t.done ? "text-muted-foreground line-through" : ""}>{t.text}</span>
@@ -203,6 +216,7 @@ function ProjectBody({ existing, onSaved }: { existing: SubmissionItem | null; o
                 </li>
               ))}
             </ul>
+            {saveError ? <p role="alert" className="mt-2 text-xs text-error">{saveError}</p> : null}
             <form onSubmit={addTask} className="mt-3 flex gap-2">
               <label className="min-w-0 flex-1">
                 <span className="sr-only">New task</span>

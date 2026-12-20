@@ -126,14 +126,15 @@ export function Pager({ page, total, limit, onPage }: { page: number; total: num
 export const th = "px-3 py-2.5 text-left font-medium text-muted-foreground";
 export const td = "px-3 py-3 align-top";
 
-export function IconButton({ label, onClick, children, danger }: { label: string; onClick: () => void; children: React.ReactNode; danger?: boolean }) {
+export function IconButton({ label, onClick, children, danger, disabled }: { label: string; onClick: () => void; children: React.ReactNode; danger?: boolean; disabled?: boolean }) {
   return (
     <button
       type="button"
       aria-label={label}
       title={label}
       onClick={onClick}
-      className={cn("grid h-8 w-8 place-items-center rounded-[6px] text-muted-foreground transition-colors hover:bg-raised", danger ? "hover:text-error" : "hover:text-foreground")}
+      disabled={disabled}
+      className={cn("grid h-8 w-8 place-items-center rounded-[6px] text-muted-foreground transition-colors hover:bg-raised disabled:pointer-events-none disabled:opacity-30", danger ? "hover:text-error" : "hover:text-foreground")}
     >
       {children}
     </button>

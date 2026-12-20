@@ -27,11 +27,3 @@ const ALL_NAV: NavItem[] = [
 ];
 
 export const NAV = ALL_NAV.filter((n) => n.enabled !== false);
-
-export const user = {
-  name: "Dawit Alemu",
-  first: "Dawit",
-  initials: "DA",
-  role: "Zemen Labs member",
-  streak: 12,
-};

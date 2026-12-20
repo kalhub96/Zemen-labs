@@ -19,25 +19,90 @@ if (!tenant) {
 }
 
 const now = new Date();
-const c = (title: string, track: "Full Stack" | "AI and ML" | "Cybersecurity", difficulty: "Beginner" | "Intermediate" | "Advanced", format: "Video" | "Text" | "Interactive", hours: number, lessons: number, summary: string) => ({
-  tenantId: tenant._id, title, summary, track, difficulty, format, hours, lessons,
-  author: "Zemen Labs mentors", status: "published" as const, createdAt: now, updatedAt: now,
-});
+type Track = "Full Stack" | "AI and ML" | "Cybersecurity";
+type Level = "Beginner" | "Intermediate" | "Advanced";
+type Format = "Video" | "Text" | "Interactive";
+const SAMPLE: { title: string; track: Track; difficulty: Level; format: Format; summary: string; skills: string[]; lessons: string[] }[] = [
+  { title: "HTML and CSS Basics", track: "Full Stack", difficulty: "Beginner", format: "Interactive", summary: "Build and style your first web pages.", skills: ["HTML", "CSS", "Layout"], lessons: ["How the web works", "HTML structure", "Text, links and images", "CSS selectors", "Flexbox layout", "Make it responsive"] },
+  { title: "JavaScript Essentials", track: "Full Stack", difficulty: "Beginner", format: "Interactive", summary: "Variables, functions, arrays, objects and the DOM.", skills: ["Functions", "DOM", "Async"], lessons: ["Variables and types", "Functions", "Arrays and objects", "The DOM", "Events", "Fetch and async"] },
+  { title: "Git and GitHub", track: "Full Stack", difficulty: "Beginner", format: "Video", summary: "Version control and teamwork with branches and pull requests.", skills: ["Branching", "Pull requests"], lessons: ["Why version control", "Commits", "Branches", "Remotes", "Pull requests"] },
+  { title: "React Fundamentals", track: "Full Stack", difficulty: "Intermediate", format: "Video", summary: "Components, props, state and hooks by building small apps.", skills: ["Components", "State", "Hooks"], lessons: ["Thinking in components", "Props", "State with useState", "Effects", "Forms", "Lists and keys"] },
+  { title: "Node.js and REST APIs", track: "Full Stack", difficulty: "Intermediate", format: "Interactive", summary: "Build and secure an Express API with validation.", skills: ["Express", "REST", "Validation"], lessons: ["Node basics", "Routing with Express", "Validation", "Errors", "Authentication"] },
+  { title: "SQL and Database Design", track: "Full Stack", difficulty: "Intermediate", format: "Interactive", summary: "Queries, joins, normalization and indexes.", skills: ["Queries", "Joins", "Indexes"], lessons: ["Tables and keys", "SELECT", "Joins", "Normalization", "Indexes"] },
+  { title: "Python for Data Analysis", track: "AI and ML", difficulty: "Beginner", format: "Interactive", summary: "NumPy and Pandas on real datasets.", skills: ["NumPy", "Pandas"], lessons: ["Python refresher", "NumPy arrays", "Pandas dataframes", "Cleaning data", "Charts"] },
+  { title: "Intro to Machine Learning", track: "AI and ML", difficulty: "Intermediate", format: "Video", summary: "Train, evaluate and improve your first models.", skills: ["Models", "Evaluation"], lessons: ["What is ML", "Regression", "Classification", "Evaluating models", "Avoiding overfitting"] },
+  { title: "Linux for Security", track: "Cybersecurity", difficulty: "Beginner", format: "Interactive", summary: "The command line, permissions and processes.", skills: ["Shell", "Permissions"], lessons: ["The shell", "Files and permissions", "Processes", "Users and groups", "Logs"] },
+  { title: "Networking Fundamentals", track: "Cybersecurity", difficulty: "Beginner", format: "Text", summary: "IP, DNS, HTTP and how traffic moves.", skills: ["IP", "DNS", "HTTP"], lessons: ["Layers", "IP addressing", "DNS", "HTTP", "Inspecting traffic"] },
+  { title: "Web Security Basics", track: "Cybersecurity", difficulty: "Intermediate", format: "Text", summary: "The most common web vulnerabilities and how to prevent them.", skills: ["XSS", "Injection", "Sessions"], lessons: ["Threat thinking", "Injection", "Cross site scripting", "Sessions and cookies", "Hardening checklist"] },
+];
 
+const courseIds = new Map<string, import("mongodb").ObjectId>();
 if ((await db.courses.countDocuments({ tenantId: tenant._id })) === 0) {
-  await db.courses.insertMany([
-    c("JavaScript Essentials", "Full Stack", "Beginner", "Interactive", 6, 24, "Variables, functions, arrays, objects and the DOM."),
-    c("React Fundamentals", "Full Stack", "Intermediate", "Video", 8, 28, "Components, props, state and hooks by building small apps."),
-    c("Node.js and REST APIs", "Full Stack", "Intermediate", "Interactive", 9, 30, "Build and secure an Express API with validation."),
-    c("SQL and Database Design", "Full Stack", "Intermediate", "Interactive", 7, 21, "Queries, joins, normalization and indexes."),
-    c("Python for Data Analysis", "AI and ML", "Beginner", "Interactive", 7, 22, "NumPy and Pandas on real datasets."),
-    c("Intro to Machine Learning", "AI and ML", "Intermediate", "Video", 10, 26, "Train, evaluate and improve your first models."),
-    c("Linux for Security", "Cybersecurity", "Beginner", "Interactive", 5, 18, "The command line, permissions and processes."),
-    c("Networking Fundamentals", "Cybersecurity", "Beginner", "Text", 6, 20, "IP, DNS, HTTP and how traffic moves."),
-    c("Web Security Basics", "Cybersecurity", "Intermediate", "Text", 8, 24, "The most common web vulnerabilities and how to prevent them."),
+  let n = 0;
+  for (const s of SAMPLE) {
+    const minutes = 20 + (n++ % 3) * 5;
+    const { insertedId } = await db.courses.insertOne({
+      tenantId: tenant._id, title: s.title, summary: s.summary, track: s.track, difficulty: s.difficulty, format: s.format, skills: s.skills,
+      author: "Zemen Labs mentors", status: "published", lessons: s.lessons.length, hours: Math.round(((s.lessons.length * minutes) / 60) * 10) / 10, createdAt: now, updatedAt: now,
+    } as never);
+    courseIds.set(s.title, insertedId);
+    await db.lessons.insertMany(
+      s.lessons.map((title, i) => ({
+        tenantId: tenant._id, courseId: insertedId, title, minutes, order: i + 1, createdAt: now, updatedAt: now,
+        body: `${title}\n\nRead the notes, try the examples on your own machine, then mark the lesson done.\n\nThis is sample text. Admins can replace it under Admin, Courses, Lessons.`,
+      })) as never,
+    );
+  }
+  console.log(`Added ${SAMPLE.length} courses with lessons`);
+} else {
+  for (const c of await db.courses.find({ tenantId: tenant._id }).toArray()) courseIds.set(c.title, c._id);
+  console.log("Courses already exist, skipped");
+}
+
+type NodeSeed = [name: string, stage: "Beginner" | "Intermediate" | "Advanced" | "Professional", difficulty: "Easy" | "Medium" | "Hard", time: string, course: string | null, overview: string];
+const roadmap = (title: string, track: Track, summary: string, nodes: NodeSeed[]) => ({
+  tenantId: tenant._id, title, track, summary, status: "published" as const, createdAt: now, updatedAt: now,
+  nodes: nodes.map(([name, stage, difficulty, time, course, overview], i) => ({
+    id: `seed${i + 1}`.padEnd(12, "0"), name, stage, difficulty, time, overview, objectives: [], courseId: course ? (courseIds.get(course) ?? null) : null,
+  })),
+});
+if ((await db.roadmaps.countDocuments({ tenantId: tenant._id })) === 0) {
+  await db.roadmaps.insertMany([
+    roadmap("Full Stack Development", "Full Stack", "From your first web page to deploying a full application.", [
+      ["HTML and CSS", "Beginner", "Easy", "2 weeks", "HTML and CSS Basics", "Structure and style web pages."],
+      ["JavaScript", "Beginner", "Medium", "4 weeks", "JavaScript Essentials", "The language of the web."],
+      ["Git and GitHub", "Beginner", "Easy", "1 week", "Git and GitHub", "Track changes and work in a team."],
+      ["React", "Intermediate", "Medium", "4 weeks", "React Fundamentals", "Build interfaces from components."],
+      ["TypeScript", "Intermediate", "Medium", "2 weeks", null, "Add types to JavaScript."],
+      ["Node.js and APIs", "Intermediate", "Medium", "3 weeks", "Node.js and REST APIs", "Write the server side."],
+      ["Databases", "Advanced", "Hard", "4 weeks", "SQL and Database Design", "Store and query data."],
+      ["Next.js", "Advanced", "Hard", "3 weeks", null, "Full stack React framework."],
+      ["Testing", "Professional", "Medium", "2 weeks", null, "Prove that it works."],
+      ["Docker and CI/CD", "Professional", "Hard", "3 weeks", null, "Ship it with confidence."],
+    ]),
+    roadmap("Cybersecurity", "Cybersecurity", "Learn how systems work, then how they break.", [
+      ["Linux", "Beginner", "Easy", "2 weeks", "Linux for Security", "Work comfortably in a shell."],
+      ["Networking", "Beginner", "Medium", "3 weeks", "Networking Fundamentals", "Understand how traffic moves."],
+      ["Web security", "Intermediate", "Medium", "3 weeks", "Web Security Basics", "Common web vulnerabilities."],
+    ]),
+    roadmap("AI and Machine Learning", "AI and ML", "Data first, then models.", [
+      ["Python for data", "Beginner", "Easy", "3 weeks", "Python for Data Analysis", "NumPy and Pandas."],
+      ["Machine learning", "Intermediate", "Hard", "5 weeks", "Intro to Machine Learning", "Your first models."],
+    ]),
   ] as never);
-  console.log("Added 9 courses");
-} else console.log("Courses already exist, skipped");
+  console.log("Added 3 roadmaps");
+} else console.log("Roadmaps already exist, skipped");
+
+if ((await db.announcements.countDocuments({ tenantId: tenant._id })) === 0) {
+  const admin = await db.users.findOne({ tenantId: tenant._id, role: "admin" });
+  if (admin) {
+    await db.announcements.insertMany([
+      { tenantId: tenant._id, title: "Welcome to Zemen Labs", body: "Pick a course, tick off lessons as you go and earn a certificate for every course you finish.", pinned: true, authorId: admin._id, createdAt: now, updatedAt: now },
+      { tenantId: tenant._id, title: "Project reviews are open", body: "Submit your Task Management Application from the Projects page. Mentors reply with feedback.", pinned: false, authorId: admin._id, createdAt: now, updatedAt: now },
+    ] as never);
+    console.log("Added 2 announcements");
+  }
+} else console.log("Announcements already exist, skipped");
 
 if ((await db.events.countDocuments({ tenantId: tenant._id })) === 0) {
   const inDays = (d: number, hour: number) => { const t = new Date(); t.setUTCDate(t.getUTCDate() + d); t.setUTCHours(hour, 0, 0, 0); return t; };

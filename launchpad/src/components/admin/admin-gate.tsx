@@ -9,6 +9,8 @@ import { useUser } from "@/components/auth/user-provider";
 const TABS = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/courses", label: "Courses" },
+  { href: "/admin/roadmaps", label: "Roadmaps" },
+  { href: "/admin/announcements", label: "Announcements" },
   { href: "/admin/events", label: "Events" },
   { href: "/admin/submissions", label: "Submissions" },
 ];
@@ -37,16 +39,16 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Admin</h1>
         <p className="mt-1 text-muted-foreground">Manage what your members see.</p>
       </header>
-      <nav aria-label="Admin sections" className="flex gap-1 border-b">
+      <nav aria-label="Admin sections" className="flex gap-1 overflow-x-auto border-b">
         {TABS.map((t) => {
-          const active = pathname === t.href;
+          const active = pathname === t.href || (t.href !== "/admin" && pathname.startsWith(t.href + "/"));
           return (
             <Link
               key={t.href}
               href={t.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "-mb-px border-b-2 px-4 py-2 text-sm font-medium transition-colors",
+                "-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium transition-colors",
                 active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >

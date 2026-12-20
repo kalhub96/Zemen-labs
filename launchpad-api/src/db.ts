@@ -39,11 +39,82 @@ export type Course = {
   track: "Full Stack" | "AI and ML" | "Cybersecurity";
   difficulty: "Beginner" | "Intermediate" | "Advanced";
   format: "Video" | "Text" | "Interactive";
+  /** Skills printed on the certificate. */
+  skills: string[];
+  /** Kept in step with the lessons: the count, and the total minutes as hours. */
   hours: number;
   lessons: number;
   author: string;
   status: "draft" | "published";
   createdAt: Date;
+  updatedAt: Date;
+};
+
+export type Lesson = {
+  _id: ObjectId;
+  tenantId: ObjectId;
+  courseId: ObjectId;
+  title: string;
+  body: string;
+  minutes: number;
+  order: number;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export const STAGES = ["Beginner", "Intermediate", "Advanced", "Professional"] as const;
+export type RoadmapNode = {
+  id: string;
+  name: string;
+  stage: (typeof STAGES)[number];
+  difficulty: "Easy" | "Medium" | "Hard";
+  time: string;
+  overview: string;
+  objectives: string[];
+  courseId: ObjectId | null;
+};
+export type Roadmap = {
+  _id: ObjectId;
+  tenantId: ObjectId;
+  title: string;
+  track: "Full Stack" | "AI and ML" | "Cybersecurity";
+  summary: string;
+  status: "draft" | "published";
+  nodes: RoadmapNode[];
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type Announcement = {
+  _id: ObjectId;
+  tenantId: ObjectId;
+  title: string;
+  body: string;
+  pinned: boolean;
+  authorId: ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type Certificate = {
+  _id: ObjectId;
+  tenantId: ObjectId;
+  userId: ObjectId;
+  courseId: ObjectId;
+  title: string;
+  skills: string[];
+  hours: number;
+  credential: string;
+  issuedAt: Date;
+};
+
+export type ProjectProgress = {
+  _id: ObjectId;
+  tenantId: ObjectId;
+  userId: ObjectId;
+  projectKey: string;
+  milestones: string[];
+  tasks: { id: string; text: string; done: boolean }[] | null;
   updatedAt: Date;
 };
 
@@ -85,9 +156,9 @@ export type Enrollment = {
   tenantId: ObjectId;
   userId: ObjectId;
   courseId: ObjectId;
-  completed: number[];
+  completed: ObjectId[];
   /** Lessons that already counted toward activity, so undo and redo cannot farm a streak. */
-  credited: number[];
+  credited: ObjectId[];
   enrolledAt: Date;
   lastActivityAt: Date;
   completedAt: Date | null;
@@ -115,6 +186,11 @@ export type Database = {
   submissions: Collection<Submission>;
   enrollments: Collection<Enrollment>;
   activity: Collection<Activity>;
+  lessons: Collection<Lesson>;
+  roadmaps: Collection<Roadmap>;
+  announcements: Collection<Announcement>;
+  certificates: Collection<Certificate>;
+  projectProgress: Collection<ProjectProgress>;
 };
 
 export async function connect(uri: string, dbName: string): Promise<Database> {
@@ -133,6 +209,11 @@ export async function connect(uri: string, dbName: string): Promise<Database> {
     submissions: db.collection<Submission>("submissions"),
     enrollments: db.collection<Enrollment>("enrollments"),
     activity: db.collection<Activity>("activity"),
+    lessons: db.collection<Lesson>("lessons"),
+    roadmaps: db.collection<Roadmap>("roadmaps"),
+    announcements: db.collection<Announcement>("announcements"),
+    certificates: db.collection<Certificate>("certificates"),
+    projectProgress: db.collection<ProjectProgress>("projectProgress"),
   };
   await ensureIndexes(database);
   return database;
@@ -154,6 +235,12 @@ export async function ensureIndexes(d: Database) {
   await d.enrollments.createIndex({ tenantId: 1, userId: 1, courseId: 1 }, { unique: true });
   await d.enrollments.createIndex({ tenantId: 1, courseId: 1 });
   await d.activity.createIndex({ tenantId: 1, userId: 1, day: 1 }, { unique: true });
+  await d.lessons.createIndex({ tenantId: 1, courseId: 1, order: 1 });
+  await d.roadmaps.createIndex({ tenantId: 1, status: 1, createdAt: -1 });
+  await d.announcements.createIndex({ tenantId: 1, pinned: -1, createdAt: -1 });
+  await d.certificates.createIndex({ tenantId: 1, userId: 1, courseId: 1 }, { unique: true });
+  await d.certificates.createIndex({ tenantId: 1, credential: 1 }, { unique: true });
+  await d.projectProgress.createIndex({ tenantId: 1, userId: 1, projectKey: 1 }, { unique: true });
 }
 
 export const toObjectId = (id: unknown): ObjectId | null =>

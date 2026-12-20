@@ -9,6 +9,11 @@ import { sessionService } from "./middleware/session.js";
 import { authRouter } from "./routes/auth.js";
 import { coursesRouter } from "./routes/courses.js";
 import { eventsRouter } from "./routes/events.js";
+import { announcementsRouter } from "./routes/announcements.js";
+import { certificatesRouter } from "./routes/certificates.js";
+import { lessonsRouter } from "./routes/lessons.js";
+import { projectProgressRouter } from "./routes/project-progress.js";
+import { roadmapsRouter } from "./routes/roadmaps.js";
 import { enrollmentsRouter } from "./routes/enrollments.js";
 import { submissionsRouter } from "./routes/submissions.js";
 import { tenantsRouter } from "./routes/tenants.js";
@@ -32,10 +37,15 @@ export function createApp(db: Database, cfg: Config) {
   app.use(originCheck(cfg), sessions.load);
   app.use("/auth", authRouter(db, cfg, sessions));
   app.use("/users", usersRouter(db, cfg));
+  app.use("/courses/:courseId/lessons", lessonsRouter(db));
   app.use("/courses", coursesRouter(db));
   app.use("/events", eventsRouter(db));
   app.use("/submissions", submissionsRouter(db));
   app.use("/enrollments", enrollmentsRouter(db));
+  app.use("/roadmaps", roadmapsRouter(db));
+  app.use("/announcements", announcementsRouter(db));
+  app.use("/certificates", certificatesRouter(db));
+  app.use("/project-progress", projectProgressRouter(db));
 
   app.use((_req, _res, next) => next(new AppError(404, "Not found")));
   const onError: ErrorRequestHandler = (err, _req, res, _next) => {

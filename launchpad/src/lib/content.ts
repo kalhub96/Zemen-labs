@@ -1,6 +1,8 @@
 export const TRACKS = ["Full Stack", "AI and ML", "Cybersecurity"] as const;
 export const DIFFICULTIES = ["Beginner", "Intermediate", "Advanced"] as const;
 export const FORMATS = ["Video", "Text", "Interactive"] as const;
+export const STAGES = ["Beginner", "Intermediate", "Advanced", "Professional"] as const;
+export const LEVELS = ["Easy", "Medium", "Hard"] as const;
 export const KINDS = ["Workshop", "Hackathon", "Study session"] as const;
 
 export type CourseItem = {
@@ -10,6 +12,7 @@ export type CourseItem = {
   track: (typeof TRACKS)[number];
   difficulty: (typeof DIFFICULTIES)[number];
   format: (typeof FORMATS)[number];
+  skills: string[];
   hours: number;
   lessons: number;
   author: string;
@@ -63,15 +66,23 @@ export type SubmissionItem = {
 export type EnrollmentItem = {
   courseId: string;
   course: CourseItem;
-  completed: number[];
+  completed: string[];
   progress: number;
   enrolledAt: string;
   lastActivityAt: string;
   completedAt: string | null;
+  nextLesson: { id: string; title: string; position: number } | null;
 };
+
+export type EnrollmentDetail = EnrollmentItem & { lessons: { id: string; title: string; minutes: number; order: number; done: boolean }[] };
+export type LessonView = LessonItem & { position: number; total: number; prevId: string | null; nextId: string | null; course: { id: string; title: string } };
 
 export type Stats = {
   streak: number;
+  bestStreak: number;
+  certificates: number;
+  tracks: string[];
+  days: { date: string; count: number }[];
   hours: number;
   lessonsCompleted: number;
   coursesCompleted: number;
@@ -79,3 +90,40 @@ export type Stats = {
   projectsApproved: number;
   week: { day: string; label: string; hours: number }[];
 };
+
+export type LessonItem = { id: string; title: string; minutes: number; order: number; body?: string };
+
+export type NodeState = "locked" | "available" | "in-progress" | "completed" | "soon";
+export type RoadmapNodeItem = {
+  id: string;
+  name: string;
+  stage: (typeof STAGES)[number];
+  difficulty: (typeof LEVELS)[number];
+  time: string;
+  overview: string;
+  objectives: string[];
+  courseId: string | null;
+  course: { id: string; title: string; status: "draft" | "published"; lessons: number } | null;
+  state: NodeState;
+  progress: number;
+};
+export type RoadmapSummary = {
+  id: string;
+  title: string;
+  track: (typeof TRACKS)[number];
+  summary: string;
+  status: "draft" | "published";
+  topics: number;
+  done: number;
+  progress: number;
+  stagesCompleted: number;
+  nodeCount: number;
+  next: { name: string; courseId: string | null } | null;
+};
+export type RoadmapDetail = Omit<RoadmapSummary, "stagesCompleted" | "nodeCount" | "next"> & {
+  stages: { name: (typeof STAGES)[number]; total: number; done: number }[];
+  nodes: RoadmapNodeItem[];
+};
+
+export type AnnouncementItem = { id: string; title: string; body: string; pinned: boolean; author: string; createdAt: string };
+export type CertificateItem = { id: string; title: string; skills: string[]; hours: number; credential: string; issuedAt: string; courseId: string };

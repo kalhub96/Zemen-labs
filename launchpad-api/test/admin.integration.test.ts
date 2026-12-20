@@ -15,10 +15,15 @@ const course = (over: object = {}) => ({
   track: "Full Stack",
   difficulty: "Beginner",
   format: "Text",
-  hours: 4,
-  lessons: 12,
   ...over,
 });
+const mk = async (a: { post: (u: string) => { set: (k: string, v: string) => { send: (b?: object) => Promise<{ status: number; body: { id: string } }> } }; patch: (u: string) => { set: (k: string, v: string) => { send: (b?: object) => Promise<{ status: number; body: { id: string } }> } } }, over: { status?: string } & Record<string, unknown> = {}) => {
+  const { status, ...rest } = over;
+  const res = await a.post("/courses").set("Origin", origin).send(course(rest));
+  if (res.status !== 201 || status !== "published") return res;
+  await a.post(`/courses/${res.body.id}/lessons`).set("Origin", origin).send({ title: "Lesson one" });
+  return a.patch(`/courses/${res.body.id}`).set("Origin", origin).send({ status: "published" });
+};
 const inHours = (h: number) => new Date(Date.now() + h * 3600_000).toISOString();
 const event = (over: object = {}) => ({ title: "Git workshop", kind: "Workshop", startsAt: inHours(48), place: "Lab 2", ...over });
 
@@ -68,9 +73,12 @@ describe.skipIf(!uri)("Courses and events", () => {
       const id = created.body.id;
 
       expect((await admin.get(`/courses/${id}`)).body.title).toBe("Intro to Testing");
-      const upd = await send(admin, "patch", `/courses/${id}`, { status: "published", hours: 5 });
+      expect((await send(admin, "patch", `/courses/${id}`, { status: "published" })).status).toBe(409); // no lessons yet
+      await send(admin, "post", `/courses/${id}/lessons`, { title: "First lesson", minutes: 30 });
+      const upd = await send(admin, "patch", `/courses/${id}`, { status: "published" });
       expect(upd.body.status).toBe("published");
-      expect(upd.body.hours).toBe(5);
+      expect(upd.body.lessons).toBe(1);
+      expect(upd.body.hours).toBe(0.5);
       expect(upd.body.title).toBe("Intro to Testing"); // untouched fields stay
       expect((await send(admin, "delete", `/courses/${id}`)).status).toBe(204);
       expect((await admin.get(`/courses/${id}`)).status).toBe(404);
@@ -78,9 +86,10 @@ describe.skipIf(!uri)("Courses and events", () => {
 
     it("validates input and rejects unknown fields", async () => {
       const admin = await login(A, "admin@ca.test");
-      for (const bad of [course({ title: "ab" }), course({ track: "Nope" }), course({ hours: 0 }), course({ lessons: 1.5 }), course({ tenantId: "x" }), {}]) {
+      for (const bad of [course({ title: "ab" }), course({ track: "Nope" }), course({ hours: 5 }), course({ lessons: 3 }), course({ tenantId: "x" }), {}]) {
         expect((await send(admin, "post", "/courses", bad)).status).toBe(400);
       }
+      expect((await send(admin, "post", "/courses", course({ status: "published" }))).status).toBe(409);
       const { body } = await send(admin, "post", "/courses", course());
       expect((await send(admin, "patch", `/courses/${body.id}`, {})).status).toBe(400);
       expect((await send(admin, "patch", `/courses/${body.id}`, { createdAt: "2020-01-01" })).status).toBe(400);
@@ -89,7 +98,7 @@ describe.skipIf(!uri)("Courses and events", () => {
     it("hides drafts from students and blocks their writes", async () => {
       const admin = await login(A, "admin@ca.test");
       const draft = await send(admin, "post", "/courses", course({ title: "Secret Draft Course" }));
-      const live = await send(admin, "post", "/courses", course({ title: "Visible Live Course", status: "published" }));
+      const live = await mk(admin, { title: "Visible Live Course", status: "published" });
       const s = await student(admin, A, "s1@ca.test");
 
       const list = await s.get("/courses?q=Course");
@@ -106,7 +115,7 @@ describe.skipIf(!uri)("Courses and events", () => {
 
     it("filters by track and paginates", async () => {
       const admin = await login(A, "admin@ca.test");
-      await send(admin, "post", "/courses", course({ title: "Pen testing basics", track: "Cybersecurity", status: "published" }));
+      await mk(admin, { title: "Pen testing basics", track: "Cybersecurity", status: "published" });
       const sec = await admin.get("/courses?track=Cybersecurity&limit=1");
       expect(sec.body.items.length).toBe(1);
       expect(sec.body.items[0].track).toBe("Cybersecurity");
@@ -117,7 +126,7 @@ describe.skipIf(!uri)("Courses and events", () => {
     it("keeps each tenant's courses separate", async () => {
       const adminA = await login(A, "admin@ca.test");
       const adminB = await login(B, "admin@cb.test");
-      const mine = await send(adminB, "post", "/courses", course({ title: "Tenant B only course", status: "published" }));
+      const mine = await mk(adminB, { title: "Tenant B only course", status: "published" });
       expect((await adminA.get(`/courses/${mine.body.id}`)).status).toBe(404);
       expect((await send(adminA, "patch", `/courses/${mine.body.id}`, { title: "Stolen title" })).status).toBe(404);
       expect((await send(adminA, "delete", `/courses/${mine.body.id}`)).status).toBe(404);

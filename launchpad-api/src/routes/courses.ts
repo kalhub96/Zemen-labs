@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { toObjectId, type Database } from "../db.js";
 import { courseCreate, coursePatch, DIFFICULTIES, FORMATS, publicCourse, TRACKS } from "../lib/content.js";
-import { notFound } from "../lib/errors.js";
+import { AppError, notFound } from "../lib/errors.js";
 import { parse } from "../lib/validate.js";
 import { requireAuth, requireRole } from "../middleware/session.js";
 
@@ -52,7 +52,8 @@ export function coursesRouter(db: Database) {
   r.post("/", requireRole("admin"), async (req, res) => {
     const body = parse(courseCreate, req.body);
     const now = new Date();
-    const doc = { ...body, tenantId: req.auth!.user.tenantId, createdAt: now, updatedAt: now };
+    if (body.status === "published") throw new AppError(409, "Add at least one lesson before publishing");
+    const doc = { ...body, hours: 0, lessons: 0, tenantId: req.auth!.user.tenantId, createdAt: now, updatedAt: now };
     const { insertedId } = await db.courses.insertOne(doc as never);
     res.status(201).json(publicCourse({ ...doc, _id: insertedId }));
   });
@@ -61,6 +62,11 @@ export function coursesRouter(db: Database) {
     const id = toObjectId(req.params.id);
     if (!id) throw notFound();
     const body = parse(coursePatch, req.body);
+    if (body.status === "published") {
+      const existing = await db.courses.findOne({ _id: id, tenantId: req.auth!.user.tenantId });
+      if (!existing) throw notFound();
+      if (existing.lessons < 1) throw new AppError(409, "Add at least one lesson before publishing");
+    }
     const course = await db.courses.findOneAndUpdate(
       { _id: id, tenantId: req.auth!.user.tenantId },
       { $set: { ...body, updatedAt: new Date() } },
@@ -75,7 +81,8 @@ export function coursesRouter(db: Database) {
     if (!id) throw notFound();
     const { deletedCount } = await db.courses.deleteOne({ _id: id, tenantId: req.auth!.user.tenantId });
     if (!deletedCount) throw notFound();
-    await db.enrollments.deleteMany({ tenantId: req.auth!.user.tenantId, courseId: id });
+    const scope = { tenantId: req.auth!.user.tenantId, courseId: id };
+    await Promise.all([db.enrollments.deleteMany(scope), db.lessons.deleteMany(scope), db.roadmaps.updateMany({ tenantId: scope.tenantId }, { $set: { "nodes.$[n].courseId": null } }, { arrayFilters: [{ "n.courseId": id }] })]);
     res.status(204).end();
   });
 

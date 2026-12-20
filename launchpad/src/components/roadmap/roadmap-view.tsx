@@ -1,9 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Check, CircleDot, Lock, Maximize2, Search, X, ZoomIn, ZoomOut } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { DETAIL, NODES, STAGES, type NodeState, type RoadmapNode } from "@/lib/roadmap";
+import { api } from "@/lib/api";
+import { STAGES, type NodeState, type RoadmapDetail, type RoadmapNodeItem, type RoadmapSummary } from "@/lib/content";
+import { useResource } from "@/lib/use-resource";
 import { Button } from "@/components/ui/button";
 import { Chip, type ChipTone } from "@/components/ui/chip";
 import { Progress } from "@/components/ui/progress";
@@ -13,6 +16,7 @@ const stateLabel: Record<NodeState, string> = {
   available: "Available",
   "in-progress": "In progress",
   completed: "Completed",
+  soon: "Coming soon",
 };
 
 const stateTone: Record<NodeState, ChipTone> = {
@@ -20,6 +24,7 @@ const stateTone: Record<NodeState, ChipTone> = {
   available: "blue",
   "in-progress": "purple",
   completed: "green",
+  soon: "neutral",
 };
 
 const nodeStyle: Record<NodeState, string> = {
@@ -27,51 +32,98 @@ const nodeStyle: Record<NodeState, string> = {
   "in-progress": "border-primary bg-chip-purple text-chip-purple-fg",
   available: "border-primary bg-card text-foreground hover:bg-raised",
   locked: "border-dashed bg-raised text-muted-foreground",
+  soon: "border-dashed bg-raised text-muted-foreground",
 };
 
 function StateIcon({ state }: { state: NodeState }) {
   if (state === "completed") return <Check className="h-4 w-4" />;
-  if (state === "locked") return <Lock className="h-4 w-4" />;
+  if (state === "locked" || state === "soon") return <Lock className="h-4 w-4" />;
   if (state === "in-progress") return <CircleDot className="h-4 w-4" />;
   return <span className="h-3 w-3 rounded-full border-2 border-primary" />;
 }
 
 export function RoadmapView() {
-  const [nodes, setNodes] = useState<RoadmapNode[]>(NODES);
-  const [selectedId, setSelectedId] = useState("js");
+  const list = useResource<{ items: RoadmapSummary[] }>("/roadmaps");
+  const [pick, setPick] = useState("");
+
+  if (list.error) return <p role="alert" className="rounded-[8px] border border-error/40 bg-chip-red px-3 py-2 text-sm text-chip-red-fg">{list.error}</p>;
+  if (!list.data) return <p role="status" className="text-sm text-muted-foreground">Loading roadmaps</p>;
+  const items = list.data.items;
+  if (items.length === 0) {
+    return (
+      <div className="rounded-[12px] border bg-card p-10 text-center">
+        <p className="font-medium">No roadmaps yet</p>
+        <p className="mt-1 text-sm text-muted-foreground">Your club has not published a roadmap. Check back soon.</p>
+        <Button href="/courses" variant="primary" className="mt-4">Explore courses</Button>
+      </div>
+    );
+  }
+  const id = items.some((r) => r.id === pick) ? pick : items[0]!.id;
+  return (
+    <div className="space-y-4">
+      {items.length > 1 ? (
+        <div role="tablist" aria-label="Roadmaps" className="flex flex-wrap gap-2">
+          {items.map((r) => (
+            <button key={r.id} role="tab" aria-selected={r.id === id} onClick={() => setPick(r.id)} className={cn("rounded-full border px-4 py-1.5 text-sm font-medium transition-colors", r.id === id ? "border-primary bg-chip-purple text-chip-purple-fg" : "hover:bg-raised")}>
+              {r.title}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <RoadmapMap key={id} id={id} />
+    </div>
+  );
+}
+
+function RoadmapMap({ id }: { id: string }) {
+  const { data, error } = useResource<RoadmapDetail>(`/roadmaps/${id}`);
+  if (error) return <p role="alert" className="text-sm text-error">{error}</p>;
+  if (!data) return <p role="status" className="text-sm text-muted-foreground">Loading roadmap</p>;
+  return <Board map={data} />;
+}
+
+function Board({ map }: { map: RoadmapDetail }) {
+  const router = useRouter();
+  const nodes = map.nodes;
+  const [selectedId, setSelectedId] = useState(() => (nodes.find((n) => n.state === "in-progress") ?? nodes.find((n) => n.state === "available") ?? nodes[0])?.id ?? "");
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<NodeState | "all">("all");
   const [zoom, setZoom] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
 
   const selected = nodes.find((n) => n.id === selectedId) ?? null;
-  const done = nodes.filter((n) => n.state === "completed").length;
-  const pct = Math.round((done / nodes.length) * 100);
+  const done = map.done;
+  const total = map.topics;
+  const pct = map.progress;
 
   const visible = useMemo(
-    () =>
-      nodes.filter(
-        (n) => n.name.toLowerCase().includes(q.trim().toLowerCase()) && (filter === "all" || n.state === filter),
-      ),
+    () => nodes.filter((n) => n.name.toLowerCase().includes(q.trim().toLowerCase()) && (filter === "all" || n.state === filter)),
     [nodes, q, filter],
   );
 
-  const complete = (id: string) => {
-    setNodes((list) => {
-      const next = list.map((n) => (n.id === id ? { ...n, state: "completed" as NodeState } : n));
-      // Unlock the first locked topic of the earliest stage that has no available or in progress topics left.
-      const open = next.some((n) => n.state === "available" || n.state === "in-progress");
-      if (!open) {
-        const firstLocked = next.find((n) => n.state === "locked");
-        if (firstLocked) return next.map((n) => (n.id === firstLocked.id ? { ...n, state: "available" as NodeState } : n));
+  const open = async (n: RoadmapNodeItem) => {
+    if (!n.courseId) return;
+    setProblem("");
+    if (n.state === "available") {
+      setBusy(true);
+      try {
+        await api("/enrollments", { body: { courseId: n.courseId } });
+      } catch {
+        setProblem("Could not start the course. Try again.");
+        setBusy(false);
+        return;
       }
-      return next;
-    });
+    }
+    router.push(`/learning/${n.courseId}`);
   };
-
-  const detail = selected ? DETAIL[selected.id] : null;
 
   return (
     <div className="space-y-4">
+      <div>
+        <h2 className="text-lg font-semibold">{map.title}</h2>
+        {map.summary ? <p className="text-sm text-muted-foreground">{map.summary}</p> : null}
+      </div>
       <div className="flex flex-wrap items-center gap-3 rounded-[12px] border bg-card p-3">
         <label className="relative min-w-[200px] flex-1">
           <span className="sr-only">Search topics</span>
@@ -111,7 +163,7 @@ export function RoadmapView() {
         <div className="flex min-w-[180px] items-center gap-3">
           <Progress value={pct} label="Roadmap progress" className="flex-1" />
           <span className="whitespace-nowrap text-sm tabular-nums">
-            {done} of {nodes.length} topics, {pct}%
+            {done} of {total} topics, {pct}%
           </span>
         </div>
       </div>
@@ -181,62 +233,46 @@ export function RoadmapView() {
                 </button>
               </div>
 
-              {detail ? (
-                <div className="mt-5 space-y-5 text-sm">
+              <div className="mt-5 space-y-5 text-sm">
+                {selected.overview ? (
                   <section>
                     <h3 className="font-medium">Overview</h3>
-                    <p className="mt-1 text-muted-foreground">{detail.overview}</p>
+                    <p className="mt-1 text-muted-foreground">{selected.overview}</p>
                   </section>
+                ) : null}
+                {selected.objectives.length > 0 ? (
                   <section>
                     <h3 className="font-medium">Learning objectives</h3>
                     <ul className="mt-1 list-disc space-y-1 pl-5 text-muted-foreground">
-                      {detail.objectives.map((o) => (
+                      {selected.objectives.map((o) => (
                         <li key={o}>{o}</li>
                       ))}
                     </ul>
                   </section>
-                  <section>
-                    <h3 className="font-medium">Prerequisites</h3>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {detail.prerequisites.map((p) => (
-                        <Chip key={p} tone="green">
-                          <Check className="h-3 w-3" />
-                          {p}
-                        </Chip>
-                      ))}
-                    </div>
-                  </section>
+                ) : null}
+                {selected.course ? (
                   <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
                     <dt className="text-muted-foreground">Related course</dt>
-                    <dd>{detail.course}</dd>
-                    <dt className="text-muted-foreground">Exercises</dt>
-                    <dd>{detail.exercises}</dd>
-                    <dt className="text-muted-foreground">Related project</dt>
-                    <dd>{detail.project}</dd>
+                    <dd>{selected.course.title}</dd>
+                    <dt className="text-muted-foreground">Lessons</dt>
+                    <dd>{selected.course.lessons}</dd>
+                    {selected.state === "in-progress" ? (<><dt className="text-muted-foreground">Your progress</dt><dd>{selected.progress}%</dd></>) : null}
                   </dl>
-                </div>
-              ) : (
-                <p className="mt-5 text-sm text-muted-foreground">
-                  {selected.state === "locked"
-                    ? "Finish the earlier topics to unlock this one."
-                    : "Details for this topic are coming soon."}
-                </p>
-              )}
-
+                ) : null}
+                {selected.state === "locked" ? <p className="text-muted-foreground">Finish the earlier stage to unlock this topic.</p> : null}
+                {selected.state === "soon" ? <p className="text-muted-foreground">The course for this topic is coming soon.</p> : null}
+              </div>
+              {problem ? <p role="alert" className="mt-3 text-sm text-error">{problem}</p> : null}
+              {selected.courseId && selected.state !== "locked" && selected.state !== "soon" ? (
+                <Button variant="primary" className="mt-6 w-full" disabled={busy} onClick={() => open(selected)}>
+                  {selected.state === "completed" ? "Review course" : selected.state === "in-progress" ? "Continue course" : "Start course"}
+                </Button>
+              ) : null}
               {selected.state === "completed" ? (
-                <p className="mt-6 flex items-center gap-2 text-sm font-medium text-success">
+                <p className="mt-3 flex items-center gap-2 text-sm font-medium text-success">
                   <Check className="h-4 w-4" /> Completed
                 </p>
-              ) : (
-                <Button
-                  variant="primary"
-                  className="mt-6 w-full"
-                  disabled={selected.state === "locked"}
-                  onClick={() => complete(selected.id)}
-                >
-                  Mark as completed
-                </Button>
-              )}
+              ) : null}
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">Select a topic to see its details.</p>

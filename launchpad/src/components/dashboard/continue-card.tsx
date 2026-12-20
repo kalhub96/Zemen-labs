@@ -28,7 +28,6 @@ export function ContinueCard() {
     );
   }
 
-  const next = Math.min(current.course.lessons, (current.completed.length ? Math.max(...current.completed) : 0) + 1);
   return (
     <section className={card} aria-labelledby="continue-h">
       <div className="flex flex-wrap items-center gap-2">
@@ -37,14 +36,14 @@ export function ContinueCard() {
       </div>
       <h2 id="continue-h" className="mt-3 text-xl font-semibold">Continue learning</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        {current.course.title} · Lesson {next} of {current.course.lessons}
+        {current.course.title}{current.nextLesson ? ` · Lesson ${current.nextLesson.position} of ${current.course.lessons}` : ""}
       </p>
       <div className="mt-5 flex items-center gap-4">
         <Progress value={current.progress} label={`${current.course.title} progress`} className="flex-1" />
         <span className="text-sm font-medium tabular-nums">{current.progress}%</span>
       </div>
       <div className="mt-5">
-        <Button variant="primary" href={`/learning/${current.courseId}`}>
+        <Button variant="primary" href={current.nextLesson ? `/learning/${current.courseId}/lessons/${current.nextLesson.id}` : `/learning/${current.courseId}`}>
           <Play className="h-4 w-4" />
           Resume learning
         </Button>
