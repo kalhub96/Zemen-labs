@@ -7,7 +7,7 @@ import { api, ApiError } from "@/lib/api";
 type Role = "admin" | "mentor" | "student";
 export type Prefs = { weeklyGoal: number; notify: { streak: boolean; club: boolean; review: boolean; digest: boolean } };
 export const DEFAULT_PREFS: Prefs = { weeklyGoal: 10, notify: { streak: true, club: true, review: true, digest: false } };
-type Me = { user: { id: string; email: string; name: string; role: Role; prefs?: Prefs }; tenant: { slug: string; name: string } | null };
+type Me = { user: { id: string; email: string; name: string; role: Role; prefs?: Prefs; emailVerified?: boolean }; tenant: { slug: string; name: string } | null };
 
 export type SessionUser = {
   id: string;
@@ -18,6 +18,7 @@ export type SessionUser = {
   role: Role;
   roleLabel: string;
   prefs: Prefs;
+  emailVerified: boolean;
 };
 
 type Ctx = { user: SessionUser; tenantName: string; signOut: () => Promise<void>; reload: () => Promise<void> };
@@ -37,6 +38,7 @@ export function toSessionUser(u: Me["user"]): SessionUser {
     role: u.role,
     roleLabel: ROLE_LABEL[u.role],
     prefs: u.prefs ?? DEFAULT_PREFS,
+    emailVerified: u.emailVerified !== false,
   };
 }
 

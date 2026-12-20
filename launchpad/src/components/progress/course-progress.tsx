@@ -15,7 +15,7 @@ import { readError } from "@/components/admin/admin-ui";
 import { useStats } from "./stats-provider";
 
 export function CourseProgress({ courseId }: { courseId: string }) {
-  const { data, error, reload } = useResource<EnrollmentDetail>(`/enrollments/${courseId}`);
+  const { data, error } = useResource<EnrollmentDetail>(`/enrollments/${courseId}`);
   if (error) {
     return (
       <div className="rounded-[12px] border bg-card p-10 text-center">
@@ -26,10 +26,10 @@ export function CourseProgress({ courseId }: { courseId: string }) {
     );
   }
   if (!data) return <p role="status" className="text-sm text-muted-foreground">Loading course</p>;
-  return <Body key={data.courseId} item={data} onChange={reload} />;
+  return <Body key={data.courseId} item={data} />;
 }
 
-function Body({ item, onChange }: { item: EnrollmentDetail; onChange: () => void }) {
+function Body({ item }: { item: EnrollmentDetail }) {
   const router = useRouter();
   const { reload: reloadStats } = useStats();
   const [problem, setProblem] = useState("");

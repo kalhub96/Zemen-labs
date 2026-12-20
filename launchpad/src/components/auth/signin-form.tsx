@@ -39,6 +39,7 @@ export function SignInForm() {
       <TextField label="Email" name="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
       <PasswordField label="Password" name="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
       <FormError message={formError} />
+      <p className="text-right text-sm"><Link href="/forgot-password" className="text-primary hover:underline">Forgot your password?</Link></p>
       <Button type="submit" variant="primary" disabled={busy} className="h-10 w-full">
         {busy ? "Signing in" : "Sign in"}
       </Button>

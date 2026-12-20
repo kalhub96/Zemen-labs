@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Clock, ListChecks, Search } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { DIFFICULTIES, FORMATS, TRACKS, type CourseItem, type EnrollmentItem, type Page } from "@/lib/content";
@@ -48,7 +48,8 @@ export function Catalog() {
     }
   };
   const COURSES = useMemo(() => data?.items ?? [], [data]);
-  const [q, setQ] = useState("");
+  const initialQ = useSearchParams().get("q") ?? "";
+  const [q, setQ] = useState(initialQ);
   const [filters, setFilters] = useState<Partial<Record<Key, string>>>({});
 
   const toggle = (key: Key, value: string) =>
