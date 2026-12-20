@@ -4,9 +4,10 @@ import { useState } from "react";
 import { Download, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/components/auth/user-provider";
-import { certificateSvg, type Certificate } from "@/lib/certificates";
+import { certificateSvg } from "@/lib/certificates";
+import type { CertificateItem } from "@/lib/content";
 
-export function CertificateActions({ cert }: { cert: Certificate }) {
+export function CertificateActions({ cert }: { cert: CertificateItem }) {
   const { user } = useUser();
   const [msg, setMsg] = useState("");
 
@@ -15,7 +16,7 @@ export function CertificateActions({ cert }: { cert: Certificate }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${cert.id}-certificate.svg`;
+    a.download = `${cert.credential}-certificate.svg`;
     a.click();
     URL.revokeObjectURL(url);
     setMsg("Certificate downloaded");

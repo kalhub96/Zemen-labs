@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Eye, EyeOff, ListOrdered, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Modal } from "@/components/ui/modal";
@@ -11,19 +12,19 @@ import { DIFFICULTIES, FORMATS, TRACKS, type CourseItem, type Page } from "@/lib
 import { useDebounced, useResource } from "@/lib/use-resource";
 import { ConfirmDelete, FormActions, IconButton, Pager, readError, SelectField, td, TextAreaField, th } from "./admin-ui";
 
-type Form = { title: string; summary: string; track: string; difficulty: string; format: string; hours: string; lessons: string; author: string; status: string };
+type Form = { title: string; summary: string; track: string; difficulty: string; format: string; skills: string; author: string; status: string };
 
-const EMPTY: Form = { title: "", summary: "", track: "Full Stack", difficulty: "Beginner", format: "Interactive", hours: "", lessons: "", author: "Zemen Labs mentors", status: "draft" };
-const fromCourse = (c: CourseItem): Form => ({ ...c, hours: String(c.hours), lessons: String(c.lessons) });
+const EMPTY: Form = { title: "", summary: "", track: "Full Stack", difficulty: "Beginner", format: "Interactive", skills: "", author: "Zemen Labs mentors", status: "draft" };
+const fromCourse = (c: CourseItem): Form => ({ ...c, skills: c.skills.join(", ") });
+const skillList = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
 
 function validate(f: Form) {
   const e: Record<string, string> = {};
   if (f.title.trim().length < 3) e.title = "At least 3 characters";
   if (f.summary.trim().length < 10) e.summary = "At least 10 characters";
-  const hours = Number(f.hours);
-  if (!f.hours || !(hours >= 0.5 && hours <= 200)) e.hours = "Between 0.5 and 200 hours";
-  const lessons = Number(f.lessons);
-  if (!f.lessons || !Number.isInteger(lessons) || lessons < 1 || lessons > 500) e.lessons = "A whole number from 1 to 500";
+  const skills = skillList(f.skills);
+  if (skills.length > 8) e.skills = "At most 8 skills";
+  if (skills.some((x) => x.length > 40)) e.skills = "Each skill is 40 characters or less";
   if (f.author.trim().length < 2) e.author = "At least 2 characters";
   return e;
 }
@@ -51,7 +52,7 @@ function CourseForm({ course, onClose, onSaved }: { course: CourseItem | null; o
     setGeneral("");
     if (Object.keys(found).length) return;
     setBusy(true);
-    const body = { ...f, title: f.title.trim(), summary: f.summary.trim(), author: f.author.trim(), hours: Number(f.hours), lessons: Number(f.lessons) };
+    const body = { title: f.title.trim(), summary: f.summary.trim(), track: f.track, difficulty: f.difficulty, format: f.format, skills: skillList(f.skills), author: f.author.trim(), status: f.status };
     try {
       if (course) await api(`/courses/${course.id}`, { method: "PATCH", body });
       else await api("/courses", { method: "POST", body });
@@ -73,15 +74,12 @@ function CourseForm({ course, onClose, onSaved }: { course: CourseItem | null; o
         <SelectField label="Difficulty" name="difficulty" options={DIFFICULTIES} value={f.difficulty} onChange={set("difficulty")} error={errors.difficulty} />
         <SelectField label="Format" name="format" options={FORMATS} value={f.format} onChange={set("format")} error={errors.format} />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextField label="Hours" name="hours" type="number" step="0.5" min="0.5" value={f.hours} onChange={set("hours")} error={errors.hours} />
-        <TextField label="Lessons" name="lessons" type="number" step="1" min="1" value={f.lessons} onChange={set("lessons")} error={errors.lessons} />
-      </div>
+      <TextField label="Skills on the certificate" name="skills" value={f.skills} onChange={set("skills")} error={errors.skills} placeholder="Functions, DOM, Async" />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label="Author" name="author" value={f.author} onChange={set("author")} error={errors.author} />
         <SelectField label="Status" name="status" options={["draft", "published"]} value={f.status} onChange={set("status")} error={errors.status} />
       </div>
-      <p className="text-xs text-muted-foreground">Drafts are visible to admins only. Publish when the course is ready.</p>
+      <p className="text-xs text-muted-foreground">Lessons and hours come from the lessons you add. A course needs at least one lesson before it can be published.</p>
       {general ? (
         <p role="alert" className="rounded-[8px] border border-error/40 bg-chip-red px-3 py-2 text-sm text-chip-red-fg">
           {general}
@@ -213,11 +211,14 @@ export function CoursesAdmin() {
                   {c.track}
                   <p className="text-xs text-muted-foreground">{c.difficulty} · {c.format}</p>
                 </td>
-                <td className={`${td} whitespace-nowrap text-muted-foreground`}>{c.hours} h · {c.lessons} lessons</td>
+                <td className={`${td} whitespace-nowrap text-muted-foreground`}>{c.lessons === 0 ? "No lessons yet" : `${c.hours} h · ${c.lessons} lessons`}</td>
                 <td className={td}>
                   <Chip tone={c.status === "published" ? "green" : "amber"}>{c.status === "published" ? "Published" : "Draft"}</Chip>
                 </td>
                 <td className={`${td} whitespace-nowrap text-right`}>
+                  <Link href={`/admin/courses/${c.id}/lessons`} aria-label={`Lessons for ${c.title}`} title="Lessons" className="inline-grid h-8 w-8 place-items-center rounded-[6px] text-muted-foreground transition-colors hover:bg-raised hover:text-foreground">
+                    <ListOrdered className="h-4 w-4" />
+                  </Link>
                   <IconButton label={c.status === "published" ? `Move ${c.title} to drafts` : `Publish ${c.title}`} onClick={() => togglePublish(c)}>
                     {c.status === "published" ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </IconButton>
