@@ -12,6 +12,11 @@ const schema = z.object({
   SESSION_ABSOLUTE_DAYS: z.coerce.number().int().default(7),
   // Leave SMTP_URL empty to print emails in the server log instead of sending them.
   SMTP_URL: z.string().default(""),
+  // Brevo HTTP API key. Use this on hosts that block SMTP ports (Render free).
+  BREVO_API_KEY: z.string().default(""),
+  // Mailjet HTTP API (alternative to Brevo).
+  MAILJET_API_KEY: z.string().default(""),
+  MAILJET_SECRET_KEY: z.string().default(""),
   // Proxy hops in front of the API (Caddy = 1, Vercel rewrite + Render = 2).
   TRUST_PROXY: z.coerce.number().int().min(0).default(1),
   MAIL_FROM: z.string().default("Zemen Labs <no-reply@localhost>"),
