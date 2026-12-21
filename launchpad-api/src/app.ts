@@ -25,7 +25,7 @@ import { usersRouter } from "./routes/users.js";
 export function createApp(db: Database, cfg: Config, mailer: Mailer = createMailer(cfg)) {
   const app = express();
   app.disable("x-powered-by");
-  app.set("trust proxy", 1);
+  app.set("trust proxy", cfg.TRUST_PROXY);
   app.use(helmet());
   app.use(cors(cfg));
   app.use(express.json({ limit: "100kb" }));
