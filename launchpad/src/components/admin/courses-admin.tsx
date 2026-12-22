@@ -11,6 +11,7 @@ import { api } from "@/lib/api";
 import { DIFFICULTIES, FORMATS, TRACKS, type CourseItem, type Page } from "@/lib/content";
 import { useDebounced, useResource } from "@/lib/use-resource";
 import { ConfirmDelete, FormActions, IconButton, Pager, readError, SelectField, td, TextAreaField, th } from "./admin-ui";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 type Form = { title: string; summary: string; track: string; difficulty: string; format: string; skills: string; author: string; status: string };
 
@@ -233,7 +234,7 @@ export function CoursesAdmin() {
             ))}
           </tbody>
         </table>
-        {loading && !data ? <p role="status" className="p-6 text-center text-sm text-muted-foreground">Loading courses</p> : null}
+        {loading && !data ? <SkeletonRows label="Loading courses" /> : null}
         {data && data.items.length === 0 ? (
           <p className="p-8 text-center text-sm text-muted-foreground">{search || status !== "all" ? "No courses match this search." : "No courses yet. Create the first one."}</p>
         ) : null}

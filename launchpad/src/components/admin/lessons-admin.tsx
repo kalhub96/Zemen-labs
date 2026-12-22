@@ -12,6 +12,7 @@ import { api } from "@/lib/api";
 import type { CourseItem, LessonItem } from "@/lib/content";
 import { useResource } from "@/lib/use-resource";
 import { ConfirmDelete, FormActions, IconButton, readError, TextAreaField } from "./admin-ui";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 type Form = { title: string; minutes: string; body: string };
 
@@ -155,7 +156,7 @@ export function LessonsAdmin({ courseId }: { courseId: string }) {
           </li>
         ))}
       </ol>
-      {loading && !data ? <p role="status" className="text-center text-sm text-muted-foreground">Loading lessons</p> : null}
+      {loading && !data ? <SkeletonRows label="Loading lessons" /> : null}
       {data && items.length === 0 ? <p className="rounded-[12px] border bg-card p-8 text-center text-sm text-muted-foreground">No lessons yet. Add the first lesson, then publish the course.</p> : null}
 
       <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing && editing !== "new" ? "Edit lesson" : "New lesson"}>

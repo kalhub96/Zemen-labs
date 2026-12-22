@@ -10,6 +10,7 @@ import { api } from "@/lib/api";
 import { useResource } from "@/lib/use-resource";
 import { type SubmissionItem } from "@/lib/content";
 import { readError } from "@/components/admin/admin-ui";
+import { SkeletonPage } from "@/components/ui/skeleton";
 
 const MILESTONES = [
   { id: "m1", title: "Plan and set up", note: "Create the repo, choose the stack and sketch the screens." },
@@ -53,9 +54,9 @@ export function ProjectView() {
   const { data, error, reload } = useResource<{ items: SubmissionItem[] }>("/submissions/mine");
   const prog = useResource<Progress>(`/project-progress/${PROJECT_KEY}`);
   if (prog.error) return <p role="alert" className="rounded-[8px] border border-error/40 bg-chip-red px-3 py-2 text-sm text-chip-red-fg">{prog.error}</p>;
-  if (!prog.data) return <p role="status" className="text-sm text-muted-foreground">Loading project</p>;
+  if (!prog.data) return <SkeletonPage label="Loading project" />;
   if (error) return <p role="alert" className="rounded-[8px] border border-error/40 bg-chip-red px-3 py-2 text-sm text-chip-red-fg">{error}</p>;
-  if (!data) return <p role="status" className="text-sm text-muted-foreground">Loading project</p>;
+  if (!data) return <SkeletonPage label="Loading project" />;
   const existing = data.items.find((i) => i.projectKey === PROJECT_KEY) ?? null;
   return <ProjectBody key={existing?.id ?? "none"} existing={existing} onSaved={reload} saved={prog.data} />;
 }

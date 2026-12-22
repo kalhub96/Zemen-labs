@@ -11,6 +11,7 @@ import { api } from "@/lib/api";
 import { LEVELS, STAGES, type CourseItem, type Page, type RoadmapDetail, type RoadmapNodeItem } from "@/lib/content";
 import { useResource } from "@/lib/use-resource";
 import { ConfirmDelete, fieldCls, FormActions, IconButton, readError, SelectField, TextAreaField } from "./admin-ui";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 type Form = { name: string; stage: string; difficulty: string; time: string; courseId: string; overview: string; objectives: string };
 
@@ -133,7 +134,7 @@ export function RoadmapEditor({ roadmapId }: { roadmapId: string }) {
       </div>
       <p role="status" className="min-h-4 text-xs text-muted-foreground">{msg}</p>
       {error ? <p role="alert" className="rounded-[8px] border border-error/40 bg-chip-red px-3 py-2 text-sm text-chip-red-fg">{error}</p> : null}
-      {loading && !data ? <p role="status" className="text-center text-sm text-muted-foreground">Loading topics</p> : null}
+      {loading && !data ? <SkeletonRows label="Loading topics" /> : null}
       {data && data.nodes.length === 0 ? <p className="rounded-[12px] border bg-card p-8 text-center text-sm text-muted-foreground">No topics yet. Add the first topic and link a course to it.</p> : null}
 
       {STAGES.map((stage) => {

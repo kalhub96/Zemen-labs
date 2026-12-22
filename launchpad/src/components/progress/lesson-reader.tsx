@@ -10,6 +10,7 @@ import { useResource } from "@/lib/use-resource";
 import { readError } from "@/components/admin/admin-ui";
 import { LessonBody } from "@/components/lesson/lesson-body";
 import { useStats } from "./stats-provider";
+import { SkeletonPage } from "@/components/ui/skeleton";
 
 export function LessonReader({ courseId, lessonId }: { courseId: string; lessonId: string }) {
   const router = useRouter();
@@ -31,7 +32,7 @@ export function LessonReader({ courseId, lessonId }: { courseId: string; lessonI
     );
   }
   const l = lesson.data;
-  if (!l || finished === null) return <p role="status" className="text-sm text-muted-foreground">Loading lesson</p>;
+  if (!l || finished === null) return <SkeletonPage label="Loading lesson" />;
 
   const mark = async () => {
     setBusy(true);

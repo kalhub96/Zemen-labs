@@ -31,6 +31,7 @@ export function ForgotForm() {
     return (
       <div role="status" className="space-y-4 text-sm">
         <p>If an account exists for <strong>{email.trim()}</strong>, we sent a link to reset the password. It works for 1 hour.</p>
+        <p className="rounded-[8px] border bg-chip-amber px-3 py-2 text-chip-amber-fg">Cannot find the email? Check your spam or junk folder. If you find it there, mark it as not spam.</p>
         <Link href="/signin" className="font-medium text-primary hover:underline">Back to sign in</Link>
       </div>
     );

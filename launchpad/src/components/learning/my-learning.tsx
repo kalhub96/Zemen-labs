@@ -8,6 +8,7 @@ import { useResource } from "@/lib/use-resource";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Progress } from "@/components/ui/progress";
+import { SkeletonGrid } from "@/components/ui/skeleton";
 
 const TABS = ["Active", "Completed"] as const;
 type Tab = (typeof TABS)[number];
@@ -53,7 +54,7 @@ export function MyLearning() {
       </div>
     );
   }
-  if (!mine.data) return <p role="status" className="text-sm text-muted-foreground">Loading your courses</p>;
+  if (!mine.data) return <SkeletonGrid label="Loading your courses" count={3} />;
 
   const items = mine.data.items;
   const active = items.filter((e) => !e.completedAt);

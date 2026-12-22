@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useResource } from "@/lib/use-resource";
 import { readError } from "@/components/admin/admin-ui";
 import { useStats } from "./stats-provider";
+import { SkeletonPage } from "@/components/ui/skeleton";
 
 export function CourseProgress({ courseId }: { courseId: string }) {
   const { data, error } = useResource<EnrollmentDetail>(`/enrollments/${courseId}`);
@@ -25,7 +26,7 @@ export function CourseProgress({ courseId }: { courseId: string }) {
       </div>
     );
   }
-  if (!data) return <p role="status" className="text-sm text-muted-foreground">Loading course</p>;
+  if (!data) return <SkeletonPage label="Loading course" />;
   return <Body key={data.courseId} item={data} />;
 }
 
@@ -76,6 +77,7 @@ function Body({ item }: { item: EnrollmentDetail }) {
 
       <section aria-labelledby="lessons-h" className="rounded-[12px] border bg-card p-5">
         <h2 id="lessons-h" className="text-base font-semibold">Lessons</h2>
+        {item.lessons.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">This course has no lessons yet. An admin needs to add them under Admin, Courses, Lessons.</p> : null}
         <ol className="mt-4 grid gap-2 sm:grid-cols-2">
           {item.lessons.map((l, i) => (
             <li key={l.id}>

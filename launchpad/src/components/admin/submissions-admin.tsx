@@ -9,6 +9,7 @@ import { api } from "@/lib/api";
 import { eventFull, SUBMISSION_LABEL, type Page, type SubmissionItem, type SubmissionStatus } from "@/lib/content";
 import { useResource } from "@/lib/use-resource";
 import { Pager, readError, TextAreaField, td, th } from "./admin-ui";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 const tone: Record<SubmissionStatus, ChipTone> = { submitted: "amber", approved: "green", changes_requested: "red" };
 const LIMIT = 10;
@@ -158,7 +159,7 @@ export function SubmissionsAdmin() {
             ))}
           </tbody>
         </table>
-        {loading && !data ? <p role="status" className="p-6 text-center text-sm text-muted-foreground">Loading projects</p> : null}
+        {loading && !data ? <SkeletonRows label="Loading projects" /> : null}
         {data && data.items.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">Nothing here yet.</p> : null}
       </div>
       {data ? <Pager page={page} total={data.total} limit={LIMIT} onPage={setPage} /> : null}

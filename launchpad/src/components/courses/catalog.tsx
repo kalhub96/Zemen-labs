@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Chip, type ChipTone } from "@/components/ui/chip";
 import { Progress } from "@/components/ui/progress";
 import { useStats } from "@/components/progress/stats-provider";
+import { SkeletonGrid } from "@/components/ui/skeleton";
 
 const groups = [
   { key: "track", label: "Track", options: TRACKS },
@@ -138,7 +139,9 @@ export function Catalog() {
           <p className="font-medium">No courses match these filters</p>
           <p className="mt-1 text-sm text-muted-foreground">Try removing a filter or searching for something else.</p>
         </div>
-      ) : data ? (
+      ) : !data ? (
+        <SkeletonGrid label="Loading courses" />
+      ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((c) => (
             <article key={c.id} className="flex flex-col rounded-[12px] border bg-card p-5">
@@ -173,7 +176,7 @@ export function Catalog() {
             </article>
           ))}
         </div>
-      ) : null}
+      )}
     </div>
   );
 }

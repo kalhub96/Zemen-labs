@@ -14,6 +14,7 @@ import { today, yearOf } from "@/lib/activity";
 import { issuedOn } from "@/lib/certificates";
 import type { CertificateItem, RoadmapSummary } from "@/lib/content";
 import { useResource } from "@/lib/use-resource";
+import { SkeletonPage } from "@/components/ui/skeleton";
 
 const card = "rounded-[12px] border bg-card p-5";
 
@@ -23,7 +24,7 @@ export function ProfileView() {
   const certs = useResource<{ items: CertificateItem[] }>("/certificates/mine");
   const maps = useResource<{ items: RoadmapSummary[] }>("/roadmaps");
 
-  if (!stats) return <p role="status" className="text-sm text-muted-foreground">Loading your profile</p>;
+  if (!stats) return <SkeletonPage label="Loading your profile" />;
 
   const end = today();
   const data = yearOf(end, stats.days);
