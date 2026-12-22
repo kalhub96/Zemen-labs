@@ -78,9 +78,9 @@ function Body({ item }: { item: EnrollmentDetail }) {
       <section aria-labelledby="lessons-h" className="rounded-[12px] border bg-card p-5">
         <h2 id="lessons-h" className="text-base font-semibold">Lessons</h2>
         {item.lessons.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">This course has no lessons yet. An admin needs to add them under Admin, Courses, Lessons.</p> : null}
-        <ol className="mt-4 grid gap-2 sm:grid-cols-2">
+        <ol className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {item.lessons.map((l, i) => (
-            <li key={l.id}>
+            <li key={l.id} className="min-w-0">
               <Link
                 href={`/learning/${item.courseId}/lessons/${l.id}`}
                 className={cn(
@@ -92,7 +92,7 @@ function Body({ item }: { item: EnrollmentDetail }) {
                   {l.done ? <Check className="h-3 w-3" aria-hidden /> : null}
                 </span>
                 <span className="min-w-0 flex-1 truncate">{i + 1}. {l.title}</span>
-                <span className="text-xs text-muted-foreground">{l.minutes} min</span>
+                <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">{l.minutes} min</span>
               </Link>
             </li>
           ))}

@@ -22,7 +22,7 @@ function Stages() {
     <section aria-labelledby="stages-h">
       <h2 id="stages-h" className="text-base font-semibold">{first.title} stages</h2>
       <p className="mt-1 text-sm text-muted-foreground">Finish the courses in a stage to complete it.</p>
-      <ul className="mt-3 grid gap-4 md:grid-cols-2">
+      <ul className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
         {stages.map((s) => {
           const started = s.done > 0;
           return (
@@ -71,7 +71,7 @@ export function CertificatesView() {
             <Button href="/courses" variant="primary" className="mt-4">Explore courses</Button>
           </div>
         ) : (
-          <ul className="mt-3 grid gap-4 md:grid-cols-2">
+          <ul className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
             {items.map((c) => (
               <li key={c.id} className={card}>
                 <div className="flex items-start gap-3">

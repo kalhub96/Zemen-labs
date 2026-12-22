@@ -111,7 +111,7 @@ export function MyLearning() {
             <h2 id="next-h" className="text-base font-semibold">Start something new</h2>
             <Button href="/courses" variant="ghost">View all courses</Button>
           </div>
-          <ul className="mt-3 grid gap-4 md:grid-cols-3">
+          <ul className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
             {next.map((c) => (
               <li key={c.id} className="flex flex-col rounded-[12px] border bg-card p-5">
                 <Chip tone="blue" className="self-start">{c.track}</Chip>

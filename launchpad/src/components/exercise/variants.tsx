@@ -161,7 +161,7 @@ export function Variants() {
   return (
     <section aria-labelledby="variants-h">
       <h2 id="variants-h" className="mb-3 text-base font-semibold">Other exercise types</h2>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <MultipleChoice />
         <FillBlank />
         <SqlExercise />

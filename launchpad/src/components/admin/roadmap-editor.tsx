@@ -53,7 +53,7 @@ function NodeForm({ roadmapId, node, courses, onClose, onSaved }: { roadmapId: s
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       <TextField label="Name" name="name" value={f.name} onChange={set("name")} error={errors.name} />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SelectField label="Stage" name="stage" options={STAGES} value={f.stage} onChange={set("stage")} error={errors.stage} />
         <SelectField label="Difficulty" name="difficulty" options={LEVELS} value={f.difficulty} onChange={set("difficulty")} error={errors.difficulty} />
         <TextField label="Time" name="time" value={f.time} onChange={set("time")} error={errors.time} placeholder="2 weeks" />

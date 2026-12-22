@@ -40,7 +40,7 @@ export default function Welcome() {
       </header>
 
       <main className="flex-1">
-        <section className="mx-auto grid max-w-[1120px] items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-20">
+        <section className="mx-auto grid grid-cols-1 max-w-[1120px] items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-20">
           <div>
             <h1 className=" text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
               Build skills. Follow your roadmap. Become production-ready.
@@ -62,7 +62,7 @@ export default function Welcome() {
         <section className="border-y bg-card" aria-labelledby="how-h">
           <div className="mx-auto max-w-[1120px] px-4 py-14 sm:px-6">
             <h2 id="how-h" className="text-2xl font-semibold tracking-tight">How it works</h2>
-            <ul className="mt-8 grid gap-6 md:grid-cols-3">
+            <ul className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
               {steps.map(({ icon: Icon, title, text }) => (
                 <li key={title}>
                   <span className="grid h-10 w-10 place-items-center rounded-[10px] bg-chip-purple text-chip-purple-fg">
@@ -78,7 +78,7 @@ export default function Welcome() {
 
         <section className="mx-auto max-w-[1120px] px-4 py-14 sm:px-6" aria-labelledby="tracks-h">
           <h2 id="tracks-h" className="text-2xl font-semibold tracking-tight">Choose your track</h2>
-          <ul className="mt-8 grid gap-4 md:grid-cols-3">
+          <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
             {tracks.map((t) => (
               <li key={t.name} className="flex flex-col rounded-[12px] border bg-card p-5">
                 <Chip tone={t.tone} className="self-start">{t.level}</Chip>

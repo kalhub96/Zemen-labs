@@ -55,7 +55,7 @@ export function ClubView() {
         <p className="mt-1 text-muted-foreground">Events, announcements and this week&apos;s leaderboard.</p>
       </header>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
           <section className={card} aria-labelledby="events-h">
             <h2 id="events-h" className="flex items-center gap-2 text-base font-semibold">

@@ -33,7 +33,7 @@ export function AdminOverview() {
           {failed}
         </p>
       ) : null}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <Tile label="Published courses" value={live.data?.total ?? null} href="/admin/courses" icon={BookOpen} note="Visible to members" />
         <Tile label="Draft courses" value={drafts.data?.total ?? null} href="/admin/courses" icon={FilePen} note="Only admins see these" />
         <Tile label="Upcoming events" value={events.data?.total ?? null} href="/admin/events" icon={CalendarDays} note="Starting from now" />

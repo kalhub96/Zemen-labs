@@ -31,7 +31,7 @@ export function SkeletonCard({ label = "Loading", lines = 3, className }: { labe
 /** A grid of card placeholders, for course and certificate lists. */
 export function SkeletonGrid({ label, count = 6 }: { label: string; count?: number }) {
   return (
-    <Status label={label} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <Status label={label} className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="rounded-[12px] border bg-card p-5">
           <Skeleton className="h-24 w-full" />
@@ -71,7 +71,7 @@ export function SkeletonPage({ label = "Loading" }: { label?: string }) {
         <Skeleton className="h-7 w-48" />
         <Skeleton className="h-4 w-72 max-w-full" />
       </div>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Skeleton className="h-40 w-full rounded-[12px]" />
           <Skeleton className="h-56 w-full rounded-[12px]" />

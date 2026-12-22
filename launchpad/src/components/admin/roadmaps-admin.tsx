@@ -44,7 +44,7 @@ function Form({ item, onClose, onSaved }: { item: RoadmapSummary | null; onClose
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       <TextField label="Title" name="title" value={f.title} onChange={set("title")} error={errors.title} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <SelectField label="Track" name="track" options={TRACKS} value={f.track} onChange={set("track")} error={errors.track} />
         <SelectField label="Status" name="status" options={["draft", "published"]} value={f.status} onChange={set("status")} error={errors.status} />
       </div>

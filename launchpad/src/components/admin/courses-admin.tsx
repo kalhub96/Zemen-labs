@@ -70,13 +70,13 @@ function CourseForm({ course, onClose, onSaved }: { course: CourseItem | null; o
     <form onSubmit={submit} noValidate className="space-y-4">
       <TextField label="Title" name="title" value={f.title} onChange={set("title")} error={errors.title} />
       <TextAreaField label="Summary" name="summary" value={f.summary} onChange={set("summary")} error={errors.summary} />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SelectField label="Track" name="track" options={TRACKS} value={f.track} onChange={set("track")} error={errors.track} />
         <SelectField label="Difficulty" name="difficulty" options={DIFFICULTIES} value={f.difficulty} onChange={set("difficulty")} error={errors.difficulty} />
         <SelectField label="Format" name="format" options={FORMATS} value={f.format} onChange={set("format")} error={errors.format} />
       </div>
       <TextField label="Skills on the certificate" name="skills" value={f.skills} onChange={set("skills")} error={errors.skills} placeholder="Functions, DOM, Async" />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField label="Author" name="author" value={f.author} onChange={set("author")} error={errors.author} />
         <SelectField label="Status" name="status" options={["draft", "published"]} value={f.status} onChange={set("status")} error={errors.status} />
       </div>
