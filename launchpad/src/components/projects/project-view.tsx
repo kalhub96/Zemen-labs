@@ -135,7 +135,7 @@ function ProjectBody({ existing, onSaved, saved }: { existing: SubmissionItem | 
         </div>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
           <section className={card} aria-labelledby="about-h">
             <h2 id="about-h" className="text-base font-semibold">About this project</h2>

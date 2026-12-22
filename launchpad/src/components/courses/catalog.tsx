@@ -82,7 +82,7 @@ export function Catalog() {
             className="h-10 w-full rounded-[8px] border bg-background pl-9 pr-3 text-sm"
           />
         </label>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {groups.map((g) => (
             <div key={g.key} className="flex flex-wrap items-center gap-2">
               <span className="w-20 shrink-0 text-xs text-muted-foreground">{g.label}</span>
@@ -142,7 +142,7 @@ export function Catalog() {
       ) : !data ? (
         <SkeletonGrid label="Loading courses" />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((c) => (
             <article key={c.id} className="flex flex-col rounded-[12px] border bg-card p-5">
               <div className="flex flex-wrap items-center gap-2">

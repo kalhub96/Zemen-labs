@@ -171,7 +171,7 @@ function Board({ map }: { map: RoadmapDetail }) {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div
           className="max-h-[70vh] overflow-auto rounded-[12px] border bg-background p-6"
           style={{ backgroundImage: "radial-gradient(var(--track) 1px, transparent 1px)", backgroundSize: "20px 20px" }}
@@ -187,7 +187,7 @@ function Board({ map }: { map: RoadmapDetail }) {
                     {STAGES.indexOf(stage) + 1}
                   </span>
                   <h2 className="mb-3 text-sm font-semibold">{stage}</h2>
-                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     {items.map((n) => (
                       <button
                         key={n.id}

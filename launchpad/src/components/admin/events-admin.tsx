@@ -76,7 +76,7 @@ function EventForm({ event, onClose, onSaved }: { event: EventItem | null; onClo
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       <TextField label="Title" name="title" value={f.title} onChange={set("title")} error={errors.title} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <SelectField label="Type" name="kind" options={KINDS} value={f.kind} onChange={set("kind")} error={errors.kind} />
         <TextField label="Date and time" name="startsAt" type="datetime-local" value={f.startsAt} onChange={set("startsAt")} error={errors.startsAt} />
       </div>

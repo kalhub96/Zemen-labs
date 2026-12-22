@@ -97,7 +97,7 @@ function Live({ initial }: { initial: string }) {
           <Button variant="primary" onClick={exec}><Play className="h-4 w-4" />Run</Button>
         </div>
       </div>
-      <div className="grid md:grid-cols-2">
+      <div className="grid grid-cols-1 md:grid-cols-2">
         <textarea
           aria-label="Code editor"
           value={code}

@@ -77,7 +77,7 @@ export function ProfileView() {
 
       <YearHeatmap data={data} endDate={end} active={active} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <WeeklyGoal doneHours={week} goal={user.prefs.weeklyGoal} />
         <section className={card} aria-labelledby="ach-h">
           <h2 id="ach-h" className="text-base font-semibold">Achievements</h2>
@@ -108,7 +108,7 @@ export function ProfileView() {
             <Button href="/courses" className="mt-3">Explore courses</Button>
           </div>
         ) : (
-          <ul className="mt-3 grid gap-4 md:grid-cols-2">
+          <ul className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
             {certs.data?.items.map((c) => (
               <li key={c.id} className="rounded-[12px] border p-4">
                 <p className="font-medium">{c.title}</p>

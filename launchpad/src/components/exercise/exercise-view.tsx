@@ -78,7 +78,7 @@ export function ExerciseView() {
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">Sum the positive numbers</h1>
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
         {/* Description */}
         <aside className="space-y-5 rounded-[12px] border bg-card p-5" aria-label="Exercise description">
           <section>
