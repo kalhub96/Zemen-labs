@@ -37,7 +37,7 @@ function Body({ item }: { item: EnrollmentDetail }) {
   const c = item.course;
 
   const leave = async () => {
-    if (!window.confirm("Leave this course? Your progress will be removed.")) return;
+    if (!window.confirm("Leave this course? Your progress is kept. If you join again, you continue where you stopped.")) return;
     try {
       await api(`/enrollments/${item.courseId}`, { method: "DELETE" });
       reloadStats();

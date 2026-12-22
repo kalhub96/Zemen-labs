@@ -18,7 +18,7 @@ export function roadmapsRouter(db: Database) {
   async function context(tenantId: Roadmap["tenantId"], userId: Enrollment["userId"], roadmaps: Roadmap[]) {
     const ids = [...new Map(roadmaps.flatMap((m) => m.nodes).filter((n) => n.courseId).map((n) => [String(n.courseId), n.courseId!])).values()];
     const all = ids.length ? await db.courses.find({ tenantId, _id: { $in: ids } }).toArray() : [];
-    const enrollments = ids.length ? await db.enrollments.find({ tenantId, userId, courseId: { $in: ids } }).toArray() : [];
+    const enrollments = ids.length ? await db.enrollments.find({ tenantId, userId, courseId: { $in: ids }, $or: [{ leftAt: null }, { completedAt: { $ne: null } }] }).toArray() : [];
     return {
       everyCourse: new Map(all.map((c) => [String(c._id), c])),
       courses: new Map(all.filter((c) => c.status === "published").map((c) => [String(c._id), c])),

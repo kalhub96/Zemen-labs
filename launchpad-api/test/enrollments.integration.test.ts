@@ -134,6 +134,19 @@ describe.skipIf(!uri)("Enrollments, lessons and certificates", () => {
     expect(body.days[0].count).toBe(2);
   });
 
+  it("leaving keeps progress and joining again restores it", async () => {
+    const s = await member(A, "g@ea.test");
+    await send(s, "post", "/enrollments", { courseId: course.id });
+    await send(s, "post", `/enrollments/${course.id}/lessons/${course.lessons[0]}`);
+    expect((await send(s, "delete", `/enrollments/${course.id}`)).status).toBe(204);
+    expect((await s.get("/enrollments/mine")).body.items.some((i: { courseId: string }) => i.courseId === course.id)).toBe(false);
+    expect((await s.get(`/enrollments/${course.id}`)).status).toBe(404);
+    expect((await s.get("/enrollments/stats")).body.lessonsCompleted).toBe(1);
+    const back = await send(s, "post", "/enrollments", { courseId: course.id });
+    expect(back.body.completed).toHaveLength(1);
+    expect((await s.get("/enrollments/mine")).body.items.some((i: { courseId: string }) => i.courseId === course.id)).toBe(true);
+  });
+
   it("unenrolls and removes enrollments and lessons when the course is deleted", async () => {
     const s = await member(A, "f@ea.test");
     await send(s, "post", "/enrollments", { courseId: course.id });

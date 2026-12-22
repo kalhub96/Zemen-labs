@@ -175,6 +175,8 @@ export type Enrollment = {
   enrolledAt: Date;
   lastActivityAt: Date;
   completedAt: Date | null;
+  /** Set when the member leaves. Progress is kept and comes back when they join again. */
+  leftAt?: Date | null;
 };
 
 /** One row per member per day (East Africa Time) with the work done that day. */
