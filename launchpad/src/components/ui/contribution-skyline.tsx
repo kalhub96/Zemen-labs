@@ -236,7 +236,7 @@ export const depthOf = (c: Cam, x: number, y: number): number => x * c.sn + y * 
 export const mixRGB = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
 export const luminance = (c: RGB): number => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255
 
-export type PaletteName = "github" | "halloween" | "ocean" | "ember" | "grape" | "mono"
+export type PaletteName = "github" | "halloween" | "ocean" | "ember" | "grape" | "brand" | "mono"
 export type PaletteInput = PaletteName | string[] | { light: string[]; dark: string[] }
 
 /** Four colours per theme, lightest activity → heaviest. */
@@ -245,6 +245,7 @@ export const PALETTES: Record<PaletteName, { light: string[]; dark: string[] }> 
   halloween: { light: ["#ffee4a", "#ffc501", "#fe9600", "#b33c00"], dark: ["#631c03", "#bd561d", "#fa7a18", "#fddf68"] },
   ocean: { light: ["#b8e3f5", "#6ec3eb", "#2a8fd1", "#0b4f8a"], dark: ["#0c2d4a", "#12508a", "#2a88d8", "#7cc7ff"] },
   ember: { light: ["#fde2c4", "#fbad6e", "#f06b3a", "#b3261e"], dark: ["#4a1a10", "#8f2f16", "#e0572a", "#ffa46b"] },
+  brand: { light: ["#d6ecdc", "#7fc79a", "#1f8a56", "#05603a"], dark: ["#12301f", "#1d6a41", "#3fae6f", "#f5b728"] },
   grape: { light: ["#e4d4fb", "#b794f4", "#805ad5", "#44337a"], dark: ["#2d1f4f", "#553c9a", "#8b5cf6", "#c4b5fd"] },
   mono: { light: ["#d4d4d4", "#a3a3a3", "#525252", "#171717"], dark: ["#333333", "#5c5c5c", "#a3a3a3", "#fafafa"] },
 }

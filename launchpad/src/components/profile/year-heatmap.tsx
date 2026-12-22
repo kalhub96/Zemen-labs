@@ -8,7 +8,7 @@ export function YearHeatmap({ data, endDate, active }: { data: Day[]; endDate: s
     <ContributionSkyline
       data={data}
       endDate={endDate}
-      palette="grape"
+      palette="brand"
       defaultView="2d"
       unit="lesson"
       title={

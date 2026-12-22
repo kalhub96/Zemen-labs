@@ -6,23 +6,23 @@
 
 /* Light first. Two separate palettes, not one inverted from the other. */
 :root {
-  --background: #f6f7fb;
+  --background: #f5f8f5;
   --foreground: #111827;
   --card: #ffffff;
-  --raised: #eef0f6;
-  --border: #dde1ea;
+  --raised: #ecf1ec;
+  --border: #dbe3dc;
   --muted-foreground: #5b6472;
-  --track: #e5e7ef;
+  --track: #e1e8e2;
 
-  --primary: #6d3fe0;
+  --primary: #05603a;
   --primary-foreground: #ffffff;
-  --accent: #0284c7;
+  --accent: #b7791f;
   --success: #16a34a;
   --warning: #b45309;
   --error: #dc2626;
 
-  --chip-purple: #ede9fe;
-  --chip-purple-fg: #4c1d95;
+  --chip-purple: #dcefe3;
+  --chip-purple-fg: #064e2b;
   --chip-blue: #e0f2fe;
   --chip-blue-fg: #075985;
   --chip-green: #dcfce7;
@@ -44,23 +44,23 @@
 }
 
 .dark {
-  --background: #0b0d12;
+  --background: #07130d;
   --foreground: #f3f4f6;
-  --card: #131720;
-  --raised: #1a202b;
-  --border: #2a3240;
+  --card: #0d1f15;
+  --raised: #132a1d;
+  --border: #21382b;
   --muted-foreground: #9ca3af;
-  --track: #2a3240;
+  --track: #21382b;
 
-  --primary: #8b5cf6;
-  --primary-foreground: #ffffff;
-  --accent: #38bdf8;
+  --primary: #f5b728;
+  --primary-foreground: #0b2e1a;
+  --accent: #f5b728;
   --success: #22c55e;
   --warning: #f59e0b;
   --error: #ef4444;
 
-  --chip-purple: rgb(139 92 246 / 0.15);
-  --chip-purple-fg: #c4b5fd;
+  --chip-purple: rgb(245 183 40 / 0.15);
+  --chip-purple-fg: #f7cd62;
   --chip-blue: rgb(56 189 248 / 0.15);
   --chip-blue-fg: #7dd3fc;
   --chip-green: rgb(34 197 94 / 0.15);
@@ -69,7 +69,7 @@
   --chip-amber-fg: #fcd34d;
   --chip-red: rgb(239 68 68 / 0.15);
   --chip-red-fg: #fca5a5;
-  --chip-neutral: #1a202b;
+  --chip-neutral: #132a1d;
   --chip-neutral-fg: #d1d5db;
 }
 
