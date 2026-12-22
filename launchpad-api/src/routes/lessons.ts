@@ -34,7 +34,7 @@ export function lessonsRouter(db: Database) {
     const id = toObjectId(req.params.lessonId);
     const lesson = id && (await db.lessons.findOne({ _id: id, tenantId: me.tenantId, courseId: course._id }));
     if (!lesson) throw notFound();
-    if (me.role !== "admin" && !(await db.enrollments.findOne({ tenantId: me.tenantId, userId: me._id, courseId: course._id }))) {
+    if (me.role !== "admin" && !(await db.enrollments.findOne({ tenantId: me.tenantId, userId: me._id, courseId: course._id, leftAt: null }))) {
       throw forbidden();
     }
     const siblings = await db.lessons.find({ tenantId: me.tenantId, courseId: course._id }).sort({ order: 1 }).project<{ _id: Course["_id"] }>({ _id: 1 }).toArray();
