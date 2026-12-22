@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
+import { SkeletonShell } from "@/components/ui/skeleton";
 
 type Role = "admin" | "mentor" | "student";
 export type Prefs = { weeklyGoal: number; notify: { streak: boolean; club: boolean; review: boolean; digest: boolean } };
@@ -116,9 +117,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   }
   if (!value) {
     return (
-      <div role="status" className="grid min-h-screen place-items-center text-sm text-muted-foreground">
-        Loading your account
-      </div>
+      <SkeletonShell />
     );
   }
   return <UserContext.Provider value={value}>{children}</UserContext.Provider>;

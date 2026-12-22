@@ -6,12 +6,13 @@ import { Chip } from "@/components/ui/chip";
 import { Progress } from "@/components/ui/progress";
 import type { EnrollmentItem } from "@/lib/content";
 import { useResource } from "@/lib/use-resource";
+import { SkeletonCard } from "@/components/ui/skeleton";
 
 const card = "rounded-[12px] border bg-card p-5";
 
 export function ContinueCard() {
   const { data, error } = useResource<{ items: EnrollmentItem[] }>("/enrollments/mine");
-  if (!data && !error) return <section className={card} aria-busy="true"><p role="status" className="text-sm text-muted-foreground">Loading</p></section>;
+  if (!data && !error) return <SkeletonCard label="Loading your course" lines={2} />;
   const current = data?.items.find((e) => !e.completedAt);
 
   if (!current) {

@@ -9,6 +9,7 @@ import { CalendarDays, Check, Clock, MapPin, Megaphone, Users } from "lucide-rea
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Chip, type ChipTone } from "@/components/ui/chip";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 const kindTone: Record<string, ChipTone> = { Workshop: "purple", Hackathon: "amber", "Study session": "blue" };
 
@@ -65,7 +66,7 @@ export function ClubView() {
             {error ? (
               <p role="alert" className="mt-4 text-sm text-error">{error}</p>
             ) : loading && !data ? (
-              <p role="status" className="mt-4 text-sm text-muted-foreground">Loading events</p>
+              <SkeletonRows label="Loading events" count={3} className="mt-4" />
             ) : events.length === 0 ? (
               <p className="mt-4 rounded-[10px] border p-6 text-center text-sm text-muted-foreground">No upcoming events yet. Check back soon.</p>
             ) : (

@@ -11,6 +11,7 @@ import { api } from "@/lib/api";
 import { TRACKS, type RoadmapSummary } from "@/lib/content";
 import { useResource } from "@/lib/use-resource";
 import { ConfirmDelete, FormActions, IconButton, readError, SelectField, td, TextAreaField, th } from "./admin-ui";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 function Form({ item, onClose, onSaved }: { item: RoadmapSummary | null; onClose: () => void; onSaved: (m: string) => void }) {
   const [f, setF] = useState({ title: item?.title ?? "", track: item?.track ?? "Full Stack", summary: item?.summary ?? "", status: item?.status ?? "draft" });
@@ -132,7 +133,7 @@ export function RoadmapsAdmin() {
             ))}
           </tbody>
         </table>
-        {loading && !data ? <p role="status" className="p-6 text-center text-sm text-muted-foreground">Loading roadmaps</p> : null}
+        {loading && !data ? <SkeletonRows label="Loading roadmaps" /> : null}
         {data && data.items.length === 0 ? <p className="p-8 text-center text-sm text-muted-foreground">No roadmaps yet. Create the first one.</p> : null}
       </div>
       <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing && editing !== "new" ? "Edit roadmap" : "New roadmap"}>

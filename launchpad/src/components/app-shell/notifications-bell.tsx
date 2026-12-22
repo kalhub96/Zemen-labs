@@ -6,6 +6,7 @@ import { Award, Bell, CheckCircle2, Megaphone } from "lucide-react";
 import { api } from "@/lib/api";
 import { eventFull } from "@/lib/content";
 import { useResource } from "@/lib/use-resource";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 type Note = { id: string; kind: "announcement" | "review" | "certificate"; title: string; body: string; at: string; href: string; unread: boolean };
 const icons = { announcement: Megaphone, review: CheckCircle2, certificate: Award };
@@ -49,7 +50,7 @@ export function NotificationsBell() {
         <div role="dialog" aria-label="Notifications" className="absolute right-0 top-11 z-30 w-[min(22rem,calc(100vw-2rem))] rounded-[12px] border bg-card shadow-lg">
           <h2 className="border-b px-4 py-3 text-sm font-semibold">Notifications</h2>
           {!data ? (
-            <p role="status" className="px-4 py-6 text-sm text-muted-foreground">Loading</p>
+            <SkeletonRows label="Loading notifications" count={3} />
           ) : data.items.length === 0 ? (
             <p className="px-4 py-6 text-sm text-muted-foreground">Nothing new. Announcements, project reviews and certificates show up here.</p>
           ) : (

@@ -10,6 +10,7 @@ import { api } from "@/lib/api";
 import { eventFull, type AnnouncementItem, type Page } from "@/lib/content";
 import { useResource } from "@/lib/use-resource";
 import { ConfirmDelete, FormActions, IconButton, Pager, readError, TextAreaField } from "./admin-ui";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 function Form({ item, onClose, onSaved }: { item: AnnouncementItem | null; onClose: () => void; onSaved: (m: string) => void }) {
   const [f, setF] = useState({ title: item?.title ?? "", body: item?.body ?? "", pinned: item?.pinned ?? false });
@@ -108,7 +109,7 @@ export function AnnouncementsAdmin() {
           </li>
         ))}
       </ul>
-      {loading && !data ? <p role="status" className="text-center text-sm text-muted-foreground">Loading announcements</p> : null}
+      {loading && !data ? <SkeletonRows label="Loading announcements" /> : null}
       {data && data.items.length === 0 ? <p className="rounded-[12px] border bg-card p-8 text-center text-sm text-muted-foreground">No announcements yet. Members see them on their dashboard.</p> : null}
       {data ? <Pager page={page} total={data.total} limit={LIMIT} onPage={setPage} /> : null}
       <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing && editing !== "new" ? "Edit announcement" : "New announcement"}>

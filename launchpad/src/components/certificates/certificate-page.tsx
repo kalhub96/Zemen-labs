@@ -8,6 +8,7 @@ import { UserName } from "@/components/auth/user-text";
 import { issuedOn } from "@/lib/certificates";
 import type { CertificateItem } from "@/lib/content";
 import { useResource } from "@/lib/use-resource";
+import { SkeletonPage } from "@/components/ui/skeleton";
 
 export function CertificatePage({ id }: { id: string }) {
   const { data: cert, error } = useResource<CertificateItem>(`/certificates/${id}`);
@@ -18,7 +19,7 @@ export function CertificatePage({ id }: { id: string }) {
         All certificates
       </Link>
       {error ? <p role="alert" className="rounded-[12px] border bg-card p-8 text-center text-sm">Certificate not found.</p> : null}
-      {!cert && !error ? <p role="status" className="text-sm text-muted-foreground">Loading certificate</p> : null}
+      {!cert && !error ? <SkeletonPage label="Loading certificate" /> : null}
       {cert ? (
         <>
           {/* The certificate keeps its own colors in light and dark mode, like a printed page. */}

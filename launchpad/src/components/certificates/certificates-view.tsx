@@ -8,6 +8,7 @@ import { CertificateActions } from "@/components/certificates/certificate-action
 import { issuedOn } from "@/lib/certificates";
 import type { CertificateItem, RoadmapDetail, RoadmapSummary } from "@/lib/content";
 import { useResource } from "@/lib/use-resource";
+import { SkeletonGrid } from "@/components/ui/skeleton";
 
 const card = "rounded-[12px] border bg-card p-5";
 
@@ -62,7 +63,7 @@ export function CertificatesView() {
             <Button className="mt-3" onClick={reload}>Try again</Button>
           </div>
         ) : !data ? (
-          <p role="status" className="mt-3 text-sm text-muted-foreground">Loading certificates</p>
+          <div className="mt-3"><SkeletonGrid label="Loading certificates" count={3} /></div>
         ) : items.length === 0 ? (
           <div className="mt-3 rounded-[12px] border bg-card p-10 text-center">
             <p className="font-medium">No certificates yet</p>

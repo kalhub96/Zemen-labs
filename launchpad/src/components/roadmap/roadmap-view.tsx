@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, CircleDot, Lock, Maximize2, Search, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Check, CircleDot, Clock, Lock, Maximize2, Search, X, ZoomIn, ZoomOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { STAGES, type NodeState, type RoadmapDetail, type RoadmapNodeItem, type RoadmapSummary } from "@/lib/content";
@@ -10,6 +10,7 @@ import { useResource } from "@/lib/use-resource";
 import { Button } from "@/components/ui/button";
 import { Chip, type ChipTone } from "@/components/ui/chip";
 import { Progress } from "@/components/ui/progress";
+import { SkeletonPage } from "@/components/ui/skeleton";
 
 const stateLabel: Record<NodeState, string> = {
   locked: "Locked",
@@ -37,7 +38,8 @@ const nodeStyle: Record<NodeState, string> = {
 
 function StateIcon({ state }: { state: NodeState }) {
   if (state === "completed") return <Check className="h-4 w-4" />;
-  if (state === "locked" || state === "soon") return <Lock className="h-4 w-4" />;
+  if (state === "soon") return <Clock className="h-4 w-4" />;
+  if (state === "locked") return <Lock className="h-4 w-4" />;
   if (state === "in-progress") return <CircleDot className="h-4 w-4" />;
   return <span className="h-3 w-3 rounded-full border-2 border-primary" />;
 }
@@ -47,7 +49,7 @@ export function RoadmapView() {
   const [pick, setPick] = useState("");
 
   if (list.error) return <p role="alert" className="rounded-[8px] border border-error/40 bg-chip-red px-3 py-2 text-sm text-chip-red-fg">{list.error}</p>;
-  if (!list.data) return <p role="status" className="text-sm text-muted-foreground">Loading roadmaps</p>;
+  if (!list.data) return <SkeletonPage label="Loading roadmaps" />;
   const items = list.data.items;
   if (items.length === 0) {
     return (
@@ -78,7 +80,7 @@ export function RoadmapView() {
 function RoadmapMap({ id }: { id: string }) {
   const { data, error } = useResource<RoadmapDetail>(`/roadmaps/${id}`);
   if (error) return <p role="alert" className="text-sm text-error">{error}</p>;
-  if (!data) return <p role="status" className="text-sm text-muted-foreground">Loading roadmap</p>;
+  if (!data) return <SkeletonPage label="Loading roadmap" />;
   return <Board map={data} />;
 }
 
@@ -92,6 +94,7 @@ function Board({ map }: { map: RoadmapDetail }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
 
+  const startId = nodes.some((n) => n.state === "in-progress" || n.state === "completed") ? null : (nodes.find((n) => n.state === "available")?.id ?? null);
   const selected = nodes.find((n) => n.id === selectedId) ?? null;
   const done = map.done;
   const total = map.topics;
@@ -204,6 +207,7 @@ function Board({ map }: { map: RoadmapDetail }) {
                         <span className="mt-1 block text-xs opacity-80">
                           {n.difficulty} · {n.time}
                         </span>
+                        {n.id === startId ? <span className="mt-2 inline-block rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-primary-foreground">Start here</span> : null}
                       </button>
                     ))}
                   </div>

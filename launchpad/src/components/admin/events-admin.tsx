@@ -10,6 +10,7 @@ import { api } from "@/lib/api";
 import { eventFull, KINDS, toLocalInput, type EventItem, type Page } from "@/lib/content";
 import { useResource } from "@/lib/use-resource";
 import { ConfirmDelete, FormActions, IconButton, Pager, readError, SelectField, td, TextAreaField, th } from "./admin-ui";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 type Form = { title: string; kind: string; startsAt: string; place: string; description: string; capacity: string };
 
@@ -202,7 +203,7 @@ export function EventsAdmin() {
             ))}
           </tbody>
         </table>
-        {loading && !data ? <p role="status" className="p-6 text-center text-sm text-muted-foreground">Loading events</p> : null}
+        {loading && !data ? <SkeletonRows label="Loading events" /> : null}
         {data && data.items.length === 0 ? <p className="p-8 text-center text-sm text-muted-foreground">No events here yet.</p> : null}
       </div>
       {data ? <Pager page={page} total={data.total} limit={LIMIT} onPage={setPage} /> : null}
