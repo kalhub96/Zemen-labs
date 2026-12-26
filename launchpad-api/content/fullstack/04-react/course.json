@@ -1,0 +1,15 @@
+{
+ "track": "Full Stack",
+ "title": "React Fundamentals",
+ "summary": "Build interactive user interfaces with components, props, state, hooks, forms and data fetching in React.",
+ "difficulty": "Intermediate",
+ "format": "Video",
+ "skills": [
+  "Components",
+  "Props",
+  "State",
+  "Hooks",
+  "Forms",
+  "Data fetching"
+ ]
+}

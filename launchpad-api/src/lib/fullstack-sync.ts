@@ -30,7 +30,7 @@ export async function syncFullStack(db: Database, tenantId: ObjectId, content: C
     let course = await db.courses.findOne({ tenantId, title: c.title });
     if (!course) {
       const { insertedId } = await db.courses.insertOne({
-        tenantId, title: c.title, summary: c.summary, track: "Full Stack", difficulty: c.difficulty, format: c.format, skills: c.skills,
+        tenantId, title: c.title, summary: c.summary, track: c.track, difficulty: c.difficulty, format: c.format, skills: c.skills,
         author: "Zemen Labs mentors", status: "published", lessons: 0, hours: 0, createdAt: now, updatedAt: now,
       } as never);
       course = (await db.courses.findOne({ _id: insertedId }))!;
