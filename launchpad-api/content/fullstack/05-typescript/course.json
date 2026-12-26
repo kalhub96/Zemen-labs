@@ -1,0 +1,14 @@
+{
+ "track": "Full Stack",
+ "title": "TypeScript Basics",
+ "summary": "Add types to JavaScript: catch bugs before you run the code, and write safer, clearer programs.",
+ "difficulty": "Intermediate",
+ "format": "Text",
+ "skills": [
+  "Types",
+  "Interfaces",
+  "Generics",
+  "Unions",
+  "tsconfig"
+ ]
+}

@@ -44,3 +44,28 @@ Build up gently: each lesson may use only ideas from earlier lessons in the same
 - Mention a common mistake and how to read the error message when relevant.
 - Be concrete: real small examples (a todo list, a cafe menu, a student grade list, a club events page), not abstract foo bar.
 - Facts must be accurate. If unsure, leave it out.
+
+
+# DEEP FORMAT (this section overrides the length and shape rules above)
+
+Goal: lessons as complete as W3Schools. A student who reads one lesson fully should understand the topic and be able to use it. Explain everything that is needed. Do not skip basics.
+
+course.json also needs "track": "Full Stack" or "AI and ML" or "Cybersecurity" (given in your brief).
+
+Length: 6000 to 9500 characters per lesson body. Never above 11000. minutes is 20 to 45.
+
+Lesson shape:
+1. Opening: two to three sentences. What the topic is, why it matters, what you will be able to do after.
+2. Four to six `##` sections. Each section: one idea, plain explanation, then a small code example, then a line by line explanation of what the code does and what it prints or shows. Cover syntax, every common option, and the rules a beginner trips on. Use `###` for variations.
+3. Show the output. For code that prints, add a `text` block with the exact output.
+4. `## Common mistakes`: two to four real mistakes with the exact error message or symptom and the fix.
+5. `## Try it`: a live editor block (web topics) or a precise task with expected output (other topics). Say what to change and what they should see.
+6. `## Exercises`: a numbered list of three tasks from easy to harder. No answers.
+7. `## Quick check`: three questions, each followed by its answer on the next line as `Answer: ...`. Use a bullet for each question: `- Question? Answer: ...`.
+8. `## Recap`: four to six bullets.
+
+Use callouts (`> Tip:`, `> Note:`, `> Warning:`) generously, one line each. Define every new term the first time. Include small reference lists (for example all common HTML tags of a kind, all common array methods) as bullet lists with one short line each. Tables are not supported: use bullet lists.
+
+Non web topics (Python, machine learning, Linux, networking, security): the live editor cannot run them, so use normal code blocks plus a `text` block with the exact output. Python: Python 3.12, standard library plus numpy, pandas and scikit-learn only where the course needs them. Linux commands: bash on Ubuntu. Show commands with a `bash` block and output with `text`.
+
+Security lessons teach defence. Show the vulnerable pattern briefly and the fix. Never write working exploits, payload lists or attack tooling instructions.

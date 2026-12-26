@@ -1,0 +1,8 @@
+{
+ "track": "Full Stack",
+ "title": "Docker and Deployment",
+ "summary": "Package your apps in containers, run them with Compose and put them on a real server with HTTPS.",
+ "difficulty": "Advanced",
+ "format": "Text",
+ "skills": ["Docker", "Compose", "Environment variables", "HTTPS", "Deployment"]
+}

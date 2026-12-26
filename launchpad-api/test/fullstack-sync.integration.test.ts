@@ -10,7 +10,7 @@ import { syncFullStack, withVideo } from "../src/lib/fullstack-sync.js";
 const uri = process.env.TEST_MONGODB_URI;
 const BOOT = "b".repeat(30);
 const body = (t: string) => `Intro for ${t}.\n\n## Part\n\nText.`;
-const course = (lessons: string[]): CourseContent => ({ title: "Sync Course", summary: "A course used by the sync test.", difficulty: "Beginner", format: "Text", skills: ["A"], lessons: lessons.map((t) => ({ title: t, minutes: 30, body: body(t) })) });
+const course = (lessons: string[]): CourseContent => ({ track: "Full Stack", title: "Sync Course", summary: "A course used by the sync test.", difficulty: "Beginner", format: "Text", skills: ["A"], lessons: lessons.map((t) => ({ title: t, minutes: 30, body: body(t) })) });
 
 describe("withVideo", () => {
   it("adds the video before the first section and leaves other text alone", () => {

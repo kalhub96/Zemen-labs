@@ -1,0 +1,15 @@
+{
+ "track": "Full Stack",
+ "title": "Node.js and REST APIs",
+ "summary": "Build a real back end with Node.js, Express and MongoDB: routes, validation, login and tests.",
+ "difficulty": "Intermediate",
+ "format": "Interactive",
+ "skills": [
+  "Node.js",
+  "Express",
+  "REST",
+  "Validation",
+  "Authentication",
+  "MongoDB"
+ ]
+}
